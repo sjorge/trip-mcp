@@ -32,7 +32,12 @@ Structural invariants checked in CI:
 - `get_trip_days` targeted read includes item/booking detail but omits item
   media unless requested; packing/checklist list metadata omits entries;
   default/named entry stores stay isolated; default page limits are bounded
-  (`get_trip_days` 3, collection lists 20).
+  (`get_trip_days` 3, collection lists 20). Explicit maxima are 500/25/200 for
+  lists, trip days, and `get_places`; `limit=0` returns count-only totals with
+  no item payloads.
+- `get_trip_attachment` extracts PDF text by default and omits raw base64
+  unless `include_raw=true`, keeping multi-megabyte base64 out of default
+  context.
 
 Run:
 
@@ -65,4 +70,4 @@ backup-derived trips measured on 2026-12-19:
 Packing/checklist stores on those sampled trips were empty (raw `[]` = 2
 bytes), so metadata/entry responses are small fixed-overhead objects; when
 stores contain entries, targeted reads stay bounded by the selected list and
-page limit (≤100 entries) as asserted in CI tests.
+page limit (default ≤20 entries, explicit maximum 500) as asserted in CI tests.

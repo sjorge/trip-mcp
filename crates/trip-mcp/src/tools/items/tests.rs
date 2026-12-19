@@ -163,8 +163,9 @@ fn paging_and_invalid_ranges() {
 
     let mut filter = input();
     filter.limit = Some(0);
-    assert!(matches!(
-        project_items(sample_trip(), &filter),
-        Err(QueryError::ZeroLimit)
-    ));
+    let count_only = project_items(sample_trip(), &filter).unwrap();
+    assert_eq!(count_only.total, 3);
+    assert_eq!(count_only.limit, 0);
+    assert!(count_only.items.is_empty());
+    assert!(count_only.has_more);
 }

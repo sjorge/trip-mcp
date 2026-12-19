@@ -218,7 +218,7 @@ async fn list_and_get_trip_vertical_slice_over_mcp_with_mock_trip_api() {
     let calls_before = mock.request_count();
     for bad in [
         json!({"id_min": 10, "id_max": 5}),
-        json!({"limit": 101}),
+        json!({"limit": 501}),
         json!({"offset": "nope"}),
     ] {
         let result = client
@@ -242,7 +242,7 @@ async fn list_and_get_trip_vertical_slice_over_mcp_with_mock_trip_api() {
     );
     let limit_exceeded = client
         .call_tool(
-            CallToolRequestParams::new("list_trips").with_arguments(args(json!({"limit": 101}))),
+            CallToolRequestParams::new("list_trips").with_arguments(args(json!({"limit": 501}))),
         )
         .await
         .unwrap();

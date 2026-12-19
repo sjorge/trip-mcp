@@ -34,7 +34,10 @@ filtering/pagination API.
 - **Images/attachments**: image fields are URLs (`/api/assets/<filename>` or
   `/favicon.png` for categories without image); attachments are metadata objects
   `{id, filename, file_size, stored_filename, uploaded_by}`. Do not upload files
-  in MCP v1.
+  in MCP v1. Existing attachments can be downloaded read-only from
+  `GET /api/trips/{trip_id}/attachments/{attachment_id}/download` (bytes plus
+  `Content-Type`/`Content-Disposition`); PDF text parsing and optional base64
+  encoding happen client-side in `trip-mcp`.
 - **Archived trips**: mutations on archived trips generally return 400
   `"Bad request"`; trip update only permits `archived=false` (unarchive) while
   archived. Read endpoints still work.
@@ -48,14 +51,15 @@ filtering/pagination API.
 |---|---|---|
 | `list_trips` | `GET /api/trips` | Returns `list[TripReadBase]`: `id,name,archived,currency,notes,archival_review,image,image_id,days(int),collaborators[]`. Backend has no ordering/filtering; client sorts `(archived,name,id)`, filters `name_contains` CI, `include_archived` default true (`false` excludes archived trips), `currency`, IDs/ranges, pages. Do not expose backend `notes/archival_review` in compact view. |
 | `get_trip` | `GET /api/trips/{trip_id}` | Returns `TripRead` with full nested days/items/bookings, places full `PlaceRead`, collaborators, `shared` bool, attachments. Also trips belonging to joined member are readable. Project: trip notes/currency/archival/collaborators/shared, places `{id,name}`, days `{id,label,date,notes,item_count,booking_count}` only. Share token/URL is never in this response. `days` order from backend relation is `dt asc nulls last, label`; MCP deterministic day order is `(date,id)` per §4.2. |
-| `get_trip_days` | `GET /api/trips/{trip_id}` | Fetch full trip, project matching days with items/bookings; item `place` nested `PlaceRead` must be reduced to `{id,name}`. Requires selector (`day_ids`, `name_contains`, `date_from`/`date_to`, `day_id_min`/`day_id_max`); default limit 3 max 10. Item order backend relationship `TripItem.time` (nulls ordering SQLite) — re-sort deterministically by day/item id/time as domain decides; bookings sort `(day_id,id)`. |
+| `get_trip_days` | `GET /api/trips/{trip_id}` | Fetch full trip, project matching days with items/bookings; item `place` nested `PlaceRead` must be reduced to `{id,name}`. Requires selector (`day_ids`, `name_contains`, `date_from`/`date_to`, `day_id_min`/`day_id_max`); default limit 3 max 25. Item order backend relationship `TripItem.time` (nulls ordering SQLite) — re-sort deterministically by day/item id/time as domain decides; bookings sort `(day_id,id)`. |
 | `list_bookings` | `GET /api/trips/{trip_id}` | No cross-trip bookings endpoint. Extract from `trip.days[].bookings[]`, include day id, attachment metadata. Filters: `day_ids`, `types`, text on label/reference/notes, IDs/ranges, page. Sort `(day_id,id)`. |
 | `list_trip_items` | `GET /api/trips/{trip_id}` | Extract from `trip.days[].items[]`. Filters: `day_ids`, text (text/comment), `statuses`, `place_id` (item.place.id), `paid_by`, IDs/ranges, page. Sort `(day_id,id)` or backend time nuance documented below. Never return nested place object; return `{id,name}` ref if needed. |
+| `get_trip_attachment` | `GET /api/trips/{trip_id}/attachments/{attachment_id}/download` | Returns stored attachment bytes (`application/pdf`) and `Content-Disposition` filename; normal trip owner/member access and 401/403/404 rules apply. Client validates `%PDF` before text extraction, returns extracted `text` by default, and returns opt-in base64 `raw_base64` when `include_raw=true`. On extraction failure, returns structured `pdf_text_extraction_failed` unless raw was requested, in which case raw bytes plus `text_extraction_error` are returned. No TRIP changes. |
 | `get_trip_balance` | `GET /api/trips/{trip_id}/balance` | 404 if trip missing OR fewer than 2 members (owner + joined members); represent as not-available, not empty success. Success: `{ "<username>": {"balance": number, "paid": number} }`; only items with non-null truthy price and non-null paid_by counted; paid_by map includes all members. |
 | `get_trip_share` | `GET /api/trips/{trip_id}/share` | 404 if not shared; success `{"url":"/s/t/<token>","is_full_access":bool|null}`. Only place share URL is revealed. |
 | `list_pending_invitations` | `GET /api/trips/invitations` | Returns `TripInvitationRead` = TripReadBase fields + `invited_by`, `invited_at`; has no pagination server-side. Client projects compact invitation and pages. |
 | `list_places` | `GET /api/places` (+ `GET /api/trips/{trip_id}` for scope) | `GET /api/places` returns all owned places for current user; list serialization uses `exclude_gpx=True`, so `gpx` is `"1"` if present else null. With `trip_id`, fetch trip and use linked `place.id` set then filter global list (no N+1 details). Filters: `name_contains` (name/place), category IDs, favorite, visited, IDs/ranges, page. Sort `(name,id)`. |
-| `get_places` | `GET /api/places/{place_id}` per id | Detail returns full `PlaceRead` with full `gpx` (`exclude_gpx=False`), category object, image URL, links, trip_count. Batch cap 50. `include_gpx=false` default must strip gpx. Missing/foreign place -> 404/403. |
+| `get_places` | `GET /api/places/{place_id}` per id | Detail returns full `PlaceRead` with full `gpx` (`exclude_gpx=False`), category object, image URL, links, trip_count. Batch cap 200. `include_gpx=false` default must strip gpx. Missing/foreign place -> 404/403. |
 | `search_places` | `GET /api/completions/search?q=<query>` | Nonblank query required (server also 400 `"Query required"`). Returns `list[ProviderPlaceResult]`; nothing saved. User map provider from settings (`osm` default, `photon`, or `google`; google without key -> 400 `"Google Maps API key not configured"`). Provider failures may bubble 400/5xx; surface actionable error. |
 | `resolve_places` | `POST /api/completions/bulk` body `list[str]` (queries) | Returns `list[ProviderPlaceResult]` best-effort, skipping failed entries; nothing saved. Processes up to 4 concurrently. `google.com/maps` strings require configured Google key (`"Google Maps links provided but missing API key"`). |
 | `list_categories` | `GET /api/categories` | Owned categories only. `CategoryRead`: `id,name,color,image,image_id`; color defaults `#000000`, image defaults `/favicon.png`. Sort `(name,id)`. |
@@ -66,6 +70,12 @@ filtering/pagination API.
 
 ### Collection / ordering nuances
 
+- Client paging envelope is `{items,total,offset,limit,has_more}` with no extra
+  total fields. `total` is the filtered count before paging; omit filters for
+  collection-wide totals. `limit=0` is a count-only query returning empty
+  `items` with `total`, `offset`, `limit: 0`, and normal `has_more`. List
+  default limit is 20, explicit maximum 500; `get_trip_days` default 3, maximum
+  25.
 - Backend list endpoints (`/api/trips`, `/api/places`, `/api/categories`, packing
   and checklist entry lists) have no explicit `ORDER BY`; do not rely on backend
   order. Client sorts deterministically:

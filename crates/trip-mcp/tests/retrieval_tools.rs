@@ -225,7 +225,7 @@ async fn days_bookings_items_over_mcp_with_mock_api() {
     let over_limit = call(
         &client,
         "get_trip_days",
-        json!({"trip_id": 101, "name_contains": "Day", "limit": 11}),
+        json!({"trip_id": 101, "name_contains": "Day", "limit": 26}),
     )
     .await;
     assert_eq!(over_limit.is_error, Some(true));
@@ -410,7 +410,7 @@ async fn places_and_provider_tools_over_mcp_with_mock_api() {
         .contains("<gpx"));
 
     let calls_before = mock.request_count();
-    let too_many: Vec<i64> = (1..=51).collect();
+    let too_many: Vec<i64> = (1..=201).collect();
     let too_many_result = call(&client, "get_places", json!({"place_ids": too_many})).await;
     assert_eq!(too_many_result.is_error, Some(true));
     assert_eq!(

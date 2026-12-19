@@ -45,7 +45,7 @@ pub struct ListPendingInvitationsInput {
     pub offset: Option<usize>,
 
     #[serde(default)]
-    #[schemars(description = "Page size (default 20, maximum 100)")]
+    #[schemars(description = "Page size (default 20, maximum 500; 0 returns totals only)")]
     pub limit: Option<usize>,
 }
 
@@ -169,7 +169,7 @@ pub fn register_read_tools(router: ToolRouter<TripMcpServer>) -> ToolRouter<Trip
         router,
         ToolSpec::read(
             "list_pending_invitations",
-            "List compact pending trip invitations for the current user with bounded paging.",
+            "List compact pending trip invitations for the current user with bounded paging. total is the count matching applied filters before paging; use limit=0 for count-only totals with no items.",
         ),
         list_pending_invitations_handler,
     )

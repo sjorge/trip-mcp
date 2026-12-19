@@ -58,7 +58,7 @@ pub struct ListTripItemsInput {
     pub offset: Option<usize>,
 
     #[serde(default)]
-    #[schemars(description = "Page size (default 20, maximum 100)")]
+    #[schemars(description = "Page size (default 20, maximum 500; 0 returns totals only)")]
     pub limit: Option<usize>,
 }
 
@@ -182,7 +182,7 @@ pub fn register_read_tools(router: ToolRouter<TripMcpServer>) -> ToolRouter<Trip
         router,
         ToolSpec::read(
             "list_trip_items",
-            "List itinerary item summaries for one trip across days with day reference. Place is a compact {id,name} reference, never a nested place payload. Supports day, text, status, place, paid_by, ID/range filters and bounded paging.",
+            "List itinerary item summaries for one trip across days with day reference. Place is a compact {id,name} reference, never a nested place payload. Supports day, text, status, place, paid_by, ID/range filters and bounded paging. total is the count matching applied filters before paging; omit filters to discover the trip-wide total, and use limit=0 for count-only totals with no items.",
         ),
         list_trip_items_handler,
     )

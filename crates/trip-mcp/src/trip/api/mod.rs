@@ -1,3 +1,4 @@
+pub mod attachments;
 pub mod bookings;
 pub mod lists;
 pub mod places;

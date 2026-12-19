@@ -50,7 +50,7 @@ pub struct ListTripsInput {
     pub offset: Option<usize>,
 
     #[serde(default)]
-    #[schemars(description = "Page size (default 20, maximum 100)")]
+    #[schemars(description = "Page size (default 20, maximum 500; 0 returns totals only)")]
     pub limit: Option<usize>,
 }
 
@@ -255,7 +255,7 @@ pub fn register_read_tools(router: ToolRouter<TripMcpServer>) -> ToolRouter<Trip
         router,
         ToolSpec::read(
             "list_trips",
-            "List TRIP trips as compact summaries (id, name, currency, archived, day_count, collaborator_count) with text/currency/ID/range filters and bounded paging. Archived trips are included by default; set include_archived=false to exclude them.",
+            "List TRIP trips as compact summaries (id, name, currency, archived, day_count, collaborator_count) with text/currency/ID/range filters and bounded paging. Archived trips are included by default; set include_archived=false to exclude them. total is the count matching applied filters before paging; omit filters to discover the collection-wide total, and use limit=0 for count-only totals with no items.",
         ),
         list_trips_handler,
     );

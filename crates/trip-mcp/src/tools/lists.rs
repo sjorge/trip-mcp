@@ -133,7 +133,7 @@ pub struct GetPackingListInput {
     pub offset: Option<usize>,
 
     #[serde(default)]
-    #[schemars(description = "Page size (default 20, maximum 100)")]
+    #[schemars(description = "Page size (default 20, maximum 500; 0 returns totals only)")]
     pub limit: Option<usize>,
 }
 
@@ -221,7 +221,7 @@ pub struct GetChecklistInput {
     pub offset: Option<usize>,
 
     #[serde(default)]
-    #[schemars(description = "Page size (default 20, maximum 100)")]
+    #[schemars(description = "Page size (default 20, maximum 500; 0 returns totals only)")]
     pub limit: Option<usize>,
 }
 
@@ -295,7 +295,7 @@ pub fn register_read_tools(router: ToolRouter<TripMcpServer>) -> ToolRouter<Trip
         router,
         ToolSpec::read(
             "list_packing_lists",
-            "List metadata for the built-in default packing list and named packing lists without entries.",
+            "List metadata for the built-in default packing list and named packing lists without entries. total is the count matching applied filters before paging; use limit=0 for count-only totals with no items.",
         ),
         list_packing_lists_handler,
     );
@@ -303,7 +303,7 @@ pub fn register_read_tools(router: ToolRouter<TripMcpServer>) -> ToolRouter<Trip
         router,
         ToolSpec::read(
             "get_packing_list",
-            "Read entries from one packing list: omit list_id for the built-in default list, or supply list_id for a named list. Supports text/unpacked filters and bounded paging.",
+            "Read entries from one packing list: omit list_id for the built-in default list, or supply list_id for a named list. Supports text/unpacked filters and bounded paging. total is the count matching applied filters before paging; omit filters to discover the list total, and use limit=0 for count-only totals with no items.",
         ),
         get_packing_list_handler,
     );
@@ -311,7 +311,7 @@ pub fn register_read_tools(router: ToolRouter<TripMcpServer>) -> ToolRouter<Trip
         router,
         ToolSpec::read(
             "list_checklists",
-            "List metadata for the built-in default checklist and named checklists without entries.",
+            "List metadata for the built-in default checklist and named checklists without entries. total is the count matching applied filters before paging; use limit=0 for count-only totals with no items.",
         ),
         list_checklists_handler,
     );
@@ -319,7 +319,7 @@ pub fn register_read_tools(router: ToolRouter<TripMcpServer>) -> ToolRouter<Trip
         router,
         ToolSpec::read(
             "get_checklist",
-            "Read entries from one checklist: omit list_id for the built-in default checklist, or supply list_id for a named checklist. Supports text/unchecked filters and bounded paging.",
+            "Read entries from one checklist: omit list_id for the built-in default checklist, or supply list_id for a named checklist. Supports text/unchecked filters and bounded paging. total is the count matching applied filters before paging; omit filters to discover the checklist total, and use limit=0 for count-only totals with no items.",
         ),
         get_checklist_handler,
     )

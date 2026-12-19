@@ -37,9 +37,6 @@ pub enum QueryError {
     #[error("invalid ID range: id_min ({min}) must be less than or equal to id_max ({max})")]
     InvalidIdRange { min: i64, max: i64 },
 
-    #[error("limit must be at least 1")]
-    ZeroLimit,
-
     #[error("limit {limit} exceeds maximum {max}")]
     LimitExceeded { limit: usize, max: usize },
 
@@ -53,7 +50,8 @@ pub enum QueryError {
 /// Resolve an optional requested page limit against defaults/maxima.
 ///
 /// Out-of-range limits are validation errors rather than silent clamping, so
-/// results are never silently truncated.
+/// results are never silently truncated. `limit=0` is accepted as a count-only
+/// query that returns totals without item payloads.
 pub fn resolve_limit(
     limit: Option<usize>,
     default_limit: usize,
@@ -61,7 +59,6 @@ pub fn resolve_limit(
 ) -> Result<usize, QueryError> {
     match limit {
         None => Ok(default_limit),
-        Some(0) => Err(QueryError::ZeroLimit),
         Some(limit) if limit > max_limit => Err(QueryError::LimitExceeded {
             limit,
             max: max_limit,

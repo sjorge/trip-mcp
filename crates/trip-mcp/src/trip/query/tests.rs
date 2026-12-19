@@ -58,23 +58,55 @@ fn has_more_is_false_at_end_and_when_offset_past_end() {
 }
 
 #[test]
-fn resolve_limit_uses_default_and_rejects_zero_or_excess() {
+fn resolve_limit_uses_default_accepts_zero_and_rejects_excess() {
     assert_eq!(
         resolve_limit(None, DEFAULT_PAGE_LIMIT, MAX_PAGE_LIMIT).unwrap(),
         20
     );
-    assert_eq!(resolve_limit(Some(7), 20, 100).unwrap(), 7);
-    assert_eq!(resolve_limit(Some(100), 20, 100).unwrap(), 100);
+    assert_eq!(resolve_limit(Some(7), 20, 500).unwrap(), 7);
+    assert_eq!(resolve_limit(Some(500), 20, 500).unwrap(), 500);
+    assert_eq!(resolve_limit(Some(0), 20, 500).unwrap(), 0);
     assert_eq!(
-        resolve_limit(Some(0), 20, 100).unwrap_err(),
-        QueryError::ZeroLimit
-    );
-    assert_eq!(
-        resolve_limit(Some(101), 20, 100).unwrap_err(),
+        resolve_limit(Some(501), 20, 500).unwrap_err(),
         QueryError::LimitExceeded {
-            limit: 101,
-            max: 100
+            limit: 501,
+            max: 500
         }
+    );
+}
+
+#[test]
+fn zero_limit_is_a_count_only_page() {
+    let items: Vec<i64> = (0..7).collect();
+    let page = Page::from_filtered(items.clone(), 0, 0);
+    assert_eq!(page.items, Vec::<i64>::new());
+    assert_eq!(page.total, 7);
+    assert_eq!(page.offset, 0);
+    assert_eq!(page.limit, 0);
+    assert!(page.has_more);
+
+    let empty = Page::from_filtered(Vec::<i64>::new(), 0, 0);
+    assert_eq!(empty.total, 0);
+    assert!(!empty.has_more);
+
+    let offset = Page::from_filtered(items, 3, 0);
+    assert_eq!(offset.items, Vec::<i64>::new());
+    assert_eq!(offset.total, 7);
+    assert!(offset.has_more);
+
+    let past = Page::from_filtered((0..7).collect::<Vec<_>>(), 7, 0);
+    assert!(!past.has_more);
+
+    let value = serde_json::to_value(Page::from_filtered(vec![1, 2, 3], 0, 0)).unwrap();
+    assert_eq!(
+        value,
+        serde_json::json!({
+            "items": [],
+            "total": 3,
+            "offset": 0,
+            "limit": 0,
+            "has_more": true
+        })
     );
 }
 

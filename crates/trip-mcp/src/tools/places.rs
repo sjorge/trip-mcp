@@ -60,7 +60,7 @@ pub struct ListPlacesInput {
     pub offset: Option<usize>,
 
     #[serde(default)]
-    #[schemars(description = "Page size (default 20, maximum 100)")]
+    #[schemars(description = "Page size (default 20, maximum 500; 0 returns totals only)")]
     pub limit: Option<usize>,
 }
 
@@ -174,7 +174,7 @@ async fn list_places_handler(
 #[derive(Debug, Deserialize, JsonSchema)]
 #[serde(deny_unknown_fields)]
 pub struct GetPlacesInput {
-    #[schemars(description = "Place IDs to fetch (maximum 50)")]
+    #[schemars(description = "Place IDs to fetch (maximum 200)")]
     pub place_ids: Vec<i64>,
 
     #[serde(default)]
@@ -343,7 +343,7 @@ pub fn register_read_tools(router: ToolRouter<TripMcpServer>) -> ToolRouter<Trip
         router,
         ToolSpec::read(
             "list_places",
-            "List place summaries with optional trip scope (trip_id limits to places linked to that trip). Supports name, category, favorite, visited, ID/range filters and bounded paging.",
+            "List place summaries with optional trip scope (trip_id limits to places linked to that trip). Supports name, category, favorite, visited, ID/range filters and bounded paging. total is the count matching applied filters before paging; omit filters to discover the collection-wide total, and use limit=0 for count-only totals with no items.",
         ),
         list_places_handler,
     );
@@ -351,7 +351,7 @@ pub fn register_read_tools(router: ToolRouter<TripMcpServer>) -> ToolRouter<Trip
         router,
         ToolSpec::read(
             "get_places",
-            "Fetch full details for specific place IDs (batch maximum 50). Raw GPX is omitted unless include_gpx=true.",
+            "Fetch full details for specific place IDs (batch maximum 200). Raw GPX is omitted unless include_gpx=true.",
         ),
         get_places_handler,
     );

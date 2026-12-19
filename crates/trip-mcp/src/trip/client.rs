@@ -53,6 +53,14 @@ impl BaseUrl {
     }
 }
 
+/// Raw response bytes plus selected download metadata headers.
+#[derive(Debug, Clone)]
+pub struct RawResponse {
+    pub bytes: Vec<u8>,
+    pub content_type: Option<String>,
+    pub content_disposition: Option<String>,
+}
+
 /// Shared pooled TRIP HTTP client. Domain API modules use its typed helpers and
 /// never create their own HTTP clients.
 pub struct TripClient {
@@ -94,6 +102,28 @@ impl TripClient {
         segments: &[&str],
     ) -> Result<T, TripError> {
         self.get_json(segments, &[]).await
+    }
+
+    pub async fn get_bytes(
+        &self,
+        segments: &[&str],
+        query: &[(&str, String)],
+    ) -> Result<RawResponse, TripError> {
+        let response = self
+            .send_request(Method::GET, segments, query, None)
+            .await?;
+        let content_type = header_string(&response, reqwest::header::CONTENT_TYPE);
+        let content_disposition = header_string(&response, reqwest::header::CONTENT_DISPOSITION);
+        let bytes = response
+            .bytes()
+            .await
+            .map_err(TripError::from_reqwest)?
+            .to_vec();
+        Ok(RawResponse {
+            bytes,
+            content_type,
+            content_disposition,
+        })
     }
 
     pub async fn post_json<B: Serialize + ?Sized, T: DeserializeOwned>(
@@ -180,6 +210,16 @@ impl TripClient {
             Err(error_from_response(response).await)
         }
     }
+}
+
+fn header_string(response: &Response, name: reqwest::header::HeaderName) -> Option<String> {
+    response
+        .headers()
+        .get(name)
+        .and_then(|value| value.to_str().ok())
+        .map(str::trim)
+        .filter(|value| !value.is_empty())
+        .map(ToString::to_string)
 }
 
 async fn decode_json<T: DeserializeOwned>(response: Response) -> Result<T, TripError> {

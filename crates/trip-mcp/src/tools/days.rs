@@ -58,7 +58,7 @@ pub struct GetTripDaysInput {
     pub offset: Option<usize>,
 
     #[serde(default)]
-    #[schemars(description = "Page size (default 3, maximum 10)")]
+    #[schemars(description = "Page size (default 3, maximum 25; 0 returns totals only)")]
     pub limit: Option<usize>,
 }
 
@@ -311,7 +311,7 @@ pub fn register_read_tools(router: ToolRouter<TripMcpServer>) -> ToolRouter<Trip
         router,
         ToolSpec::read(
             "get_trip_days",
-            "Get full detail for matching days of a trip: day notes plus its itinerary items and bookings. Requires at least one selector (day_ids, name_contains, date_from/date_to, or day_id_min/day_id_max). Item places are compact {id,name} references; item media (image/images/gpx) is omitted unless include_media=true.",
+            "Get full detail for matching days of a trip: day notes plus its itinerary items and bookings. Requires at least one selector (day_ids, name_contains, date_from/date_to, or day_id_min/day_id_max). Item places are compact {id,name} references; item media (image/images/gpx) is omitted unless include_media=true. total is the count matching applied selectors before paging; use limit=0 for count-only totals with no items.",
         ),
         get_trip_days_handler,
     )

@@ -122,7 +122,7 @@ async fn live_complete_trip_lifecycle_with_archived_permission_and_pr329_checks(
         .await
         .expect("readonly tools/list")
         .tools;
-    assert_eq!(readonly_tools.len(), 17);
+    assert_eq!(readonly_tools.len(), 18);
     assert!(!readonly_tools.iter().any(|t| t.name == "create_trip"));
     match readonly
         .call_tool(

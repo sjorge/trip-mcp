@@ -4,13 +4,13 @@ use serde::{Deserialize, Serialize};
 /// Default page size for collection/list tools.
 pub const DEFAULT_PAGE_LIMIT: usize = 20;
 /// Maximum page size accepted by collection/list tools.
-pub const MAX_PAGE_LIMIT: usize = 100;
+pub const MAX_PAGE_LIMIT: usize = 500;
 /// Default page size for `get_trip_days`.
 pub const DEFAULT_TRIP_DAYS_LIMIT: usize = 3;
 /// Maximum page size for `get_trip_days`.
-pub const MAX_TRIP_DAYS_LIMIT: usize = 10;
+pub const MAX_TRIP_DAYS_LIMIT: usize = 25;
 /// Maximum number of place IDs accepted by `get_places`.
-pub const MAX_GET_PLACES_IDS: usize = 50;
+pub const MAX_GET_PLACES_IDS: usize = 200;
 
 /// Shared compact `{id, name}` reference used across projections so detail
 /// payloads never leak into summaries.
@@ -81,10 +81,10 @@ mod tests {
     #[test]
     fn limits_match_product_contract() {
         assert_eq!(DEFAULT_PAGE_LIMIT, 20);
-        assert_eq!(MAX_PAGE_LIMIT, 100);
+        assert_eq!(MAX_PAGE_LIMIT, 500);
         assert_eq!(DEFAULT_TRIP_DAYS_LIMIT, 3);
-        assert_eq!(MAX_TRIP_DAYS_LIMIT, 10);
-        assert_eq!(MAX_GET_PLACES_IDS, 50);
+        assert_eq!(MAX_TRIP_DAYS_LIMIT, 25);
+        assert_eq!(MAX_GET_PLACES_IDS, 200);
     }
 
     #[test]

@@ -6,14 +6,14 @@
       "openWorldHint": false,
       "readOnlyHint": true
     },
-    "description": "Read entries from one checklist: omit list_id for the built-in default checklist, or supply list_id for a named checklist. Supports text/unchecked filters and bounded paging.",
+    "description": "Read entries from one checklist: omit list_id for the built-in default checklist, or supply list_id for a named checklist. Supports text/unchecked filters and bounded paging. total is the count matching applied filters before paging; omit filters to discover the checklist total, and use limit=0 for count-only totals with no items.",
     "inputSchema": {
       "$schema": "https://json-schema.org/draft/2020-12/schema",
       "additionalProperties": false,
       "properties": {
         "limit": {
           "default": null,
-          "description": "Page size (default 20, maximum 100)",
+          "description": "Page size (default 20, maximum 500; 0 returns totals only)",
           "format": "uint",
           "minimum": 0,
           "type": [
@@ -72,14 +72,14 @@
       "openWorldHint": false,
       "readOnlyHint": true
     },
-    "description": "Read entries from one packing list: omit list_id for the built-in default list, or supply list_id for a named list. Supports text/unpacked filters and bounded paging.",
+    "description": "Read entries from one packing list: omit list_id for the built-in default list, or supply list_id for a named list. Supports text/unpacked filters and bounded paging. total is the count matching applied filters before paging; omit filters to discover the list total, and use limit=0 for count-only totals with no items.",
     "inputSchema": {
       "$schema": "https://json-schema.org/draft/2020-12/schema",
       "additionalProperties": false,
       "properties": {
         "limit": {
           "default": null,
-          "description": "Page size (default 20, maximum 100)",
+          "description": "Page size (default 20, maximum 500; 0 returns totals only)",
           "format": "uint",
           "minimum": 0,
           "type": [
@@ -138,7 +138,7 @@
       "openWorldHint": false,
       "readOnlyHint": true
     },
-    "description": "Fetch full details for specific place IDs (batch maximum 50). Raw GPX is omitted unless include_gpx=true.",
+    "description": "Fetch full details for specific place IDs (batch maximum 200). Raw GPX is omitted unless include_gpx=true.",
     "inputSchema": {
       "$schema": "https://json-schema.org/draft/2020-12/schema",
       "additionalProperties": false,
@@ -149,7 +149,7 @@
           "type": "boolean"
         },
         "place_ids": {
-          "description": "Place IDs to fetch (maximum 50)",
+          "description": "Place IDs to fetch (maximum 200)",
           "items": {
             "format": "int64",
             "type": "integer"
@@ -196,6 +196,47 @@
       "openWorldHint": false,
       "readOnlyHint": true
     },
+    "description": "Read-only: retrieve an existing trip attachment (for example a booking or item PDF) with no TRIP changes. Extracts PDF text client-side by default (extract_text=true); set extract_text=false to skip parsing. Raw bytes are returned as base64 only when include_raw=true; include_raw is opt-in because it can produce a large response.",
+    "inputSchema": {
+      "$schema": "https://json-schema.org/draft/2020-12/schema",
+      "additionalProperties": false,
+      "properties": {
+        "attachment_id": {
+          "description": "Attachment ID from booking or item attachment metadata",
+          "format": "int64",
+          "type": "integer"
+        },
+        "extract_text": {
+          "default": true,
+          "description": "Extract PDF text client-side and return it in text (default true)",
+          "type": "boolean"
+        },
+        "include_raw": {
+          "default": false,
+          "description": "Return raw attachment bytes as base64 in raw_base64 (default false; can produce a large response)",
+          "type": "boolean"
+        },
+        "trip_id": {
+          "description": "Trip ID that owns the attachment",
+          "format": "int64",
+          "type": "integer"
+        }
+      },
+      "required": [
+        "trip_id",
+        "attachment_id"
+      ],
+      "type": "object"
+    },
+    "name": "get_trip_attachment"
+  },
+  {
+    "annotations": {
+      "destructiveHint": false,
+      "idempotentHint": true,
+      "openWorldHint": false,
+      "readOnlyHint": true
+    },
     "description": "Get trip balance entries per member. If balance is unavailable for this trip, reports available=false explicitly instead of an ambiguous empty success.",
     "inputSchema": {
       "$schema": "https://json-schema.org/draft/2020-12/schema",
@@ -220,7 +261,7 @@
       "openWorldHint": false,
       "readOnlyHint": true
     },
-    "description": "Get full detail for matching days of a trip: day notes plus its itinerary items and bookings. Requires at least one selector (day_ids, name_contains, date_from/date_to, or day_id_min/day_id_max). Item places are compact {id,name} references; item media (image/images/gpx) is omitted unless include_media=true.",
+    "description": "Get full detail for matching days of a trip: day notes plus its itinerary items and bookings. Requires at least one selector (day_ids, name_contains, date_from/date_to, or day_id_min/day_id_max). Item places are compact {id,name} references; item media (image/images/gpx) is omitted unless include_media=true. total is the count matching applied selectors before paging; use limit=0 for count-only totals with no items.",
     "inputSchema": {
       "$schema": "https://json-schema.org/draft/2020-12/schema",
       "additionalProperties": false,
@@ -278,7 +319,7 @@
         },
         "limit": {
           "default": null,
-          "description": "Page size (default 3, maximum 10)",
+          "description": "Page size (default 3, maximum 25; 0 returns totals only)",
           "format": "uint",
           "minimum": 0,
           "type": [
@@ -347,7 +388,7 @@
       "openWorldHint": false,
       "readOnlyHint": true
     },
-    "description": "List bookings for one trip across its days with day reference and compact attachment metadata. Supports day, type, text, ID/range filters and bounded paging.",
+    "description": "List bookings for one trip across its days with day reference and compact attachment metadata. Supports day, type, text, ID/range filters and bounded paging. total is the count matching applied filters before paging; omit filters to discover the trip-wide total, and use limit=0 for count-only totals with no items.",
     "inputSchema": {
       "$schema": "https://json-schema.org/draft/2020-12/schema",
       "additionalProperties": false,
@@ -396,7 +437,7 @@
         },
         "limit": {
           "default": null,
-          "description": "Page size (default 20, maximum 100)",
+          "description": "Page size (default 20, maximum 500; 0 returns totals only)",
           "format": "uint",
           "minimum": 0,
           "type": [
@@ -452,7 +493,7 @@
       "openWorldHint": false,
       "readOnlyHint": true
     },
-    "description": "List place categories as compact {id,name,color} summaries with name/ID/range filters and bounded paging.",
+    "description": "List place categories as compact {id,name,color} summaries with name/ID/range filters and bounded paging. total is the count matching applied filters before paging; omit filters to discover the collection-wide total, and use limit=0 for count-only totals with no items.",
     "inputSchema": {
       "$schema": "https://json-schema.org/draft/2020-12/schema",
       "additionalProperties": false,
@@ -489,7 +530,7 @@
         },
         "limit": {
           "default": null,
-          "description": "Page size (default 20, maximum 100)",
+          "description": "Page size (default 20, maximum 500; 0 returns totals only)",
           "format": "uint",
           "minimum": 0,
           "type": [
@@ -527,7 +568,7 @@
       "openWorldHint": false,
       "readOnlyHint": true
     },
-    "description": "List metadata for the built-in default checklist and named checklists without entries.",
+    "description": "List metadata for the built-in default checklist and named checklists without entries. total is the count matching applied filters before paging; use limit=0 for count-only totals with no items.",
     "inputSchema": {
       "$schema": "https://json-schema.org/draft/2020-12/schema",
       "additionalProperties": false,
@@ -551,7 +592,7 @@
       "openWorldHint": false,
       "readOnlyHint": true
     },
-    "description": "List metadata for the built-in default packing list and named packing lists without entries.",
+    "description": "List metadata for the built-in default packing list and named packing lists without entries. total is the count matching applied filters before paging; use limit=0 for count-only totals with no items.",
     "inputSchema": {
       "$schema": "https://json-schema.org/draft/2020-12/schema",
       "additionalProperties": false,
@@ -575,14 +616,14 @@
       "openWorldHint": false,
       "readOnlyHint": true
     },
-    "description": "List compact pending trip invitations for the current user with bounded paging.",
+    "description": "List compact pending trip invitations for the current user with bounded paging. total is the count matching applied filters before paging; use limit=0 for count-only totals with no items.",
     "inputSchema": {
       "$schema": "https://json-schema.org/draft/2020-12/schema",
       "additionalProperties": false,
       "properties": {
         "limit": {
           "default": null,
-          "description": "Page size (default 20, maximum 100)",
+          "description": "Page size (default 20, maximum 500; 0 returns totals only)",
           "format": "uint",
           "minimum": 0,
           "type": [
@@ -612,7 +653,7 @@
       "openWorldHint": false,
       "readOnlyHint": true
     },
-    "description": "List place summaries with optional trip scope (trip_id limits to places linked to that trip). Supports name, category, favorite, visited, ID/range filters and bounded paging.",
+    "description": "List place summaries with optional trip scope (trip_id limits to places linked to that trip). Supports name, category, favorite, visited, ID/range filters and bounded paging. total is the count matching applied filters before paging; omit filters to discover the collection-wide total, and use limit=0 for count-only totals with no items.",
     "inputSchema": {
       "$schema": "https://json-schema.org/draft/2020-12/schema",
       "additionalProperties": false,
@@ -669,7 +710,7 @@
         },
         "limit": {
           "default": null,
-          "description": "Page size (default 20, maximum 100)",
+          "description": "Page size (default 20, maximum 500; 0 returns totals only)",
           "format": "uint",
           "minimum": 0,
           "type": [
@@ -724,7 +765,7 @@
       "openWorldHint": false,
       "readOnlyHint": true
     },
-    "description": "List itinerary item summaries for one trip across days with day reference. Place is a compact {id,name} reference, never a nested place payload. Supports day, text, status, place, paid_by, ID/range filters and bounded paging.",
+    "description": "List itinerary item summaries for one trip across days with day reference. Place is a compact {id,name} reference, never a nested place payload. Supports day, text, status, place, paid_by, ID/range filters and bounded paging. total is the count matching applied filters before paging; omit filters to discover the trip-wide total, and use limit=0 for count-only totals with no items.",
     "inputSchema": {
       "$schema": "https://json-schema.org/draft/2020-12/schema",
       "additionalProperties": false,
@@ -773,7 +814,7 @@
         },
         "limit": {
           "default": null,
-          "description": "Page size (default 20, maximum 100)",
+          "description": "Page size (default 20, maximum 500; 0 returns totals only)",
           "format": "uint",
           "minimum": 0,
           "type": [
@@ -846,7 +887,7 @@
       "openWorldHint": false,
       "readOnlyHint": true
     },
-    "description": "List TRIP trips as compact summaries (id, name, currency, archived, day_count, collaborator_count) with text/currency/ID/range filters and bounded paging. Archived trips are included by default; set include_archived=false to exclude them.",
+    "description": "List TRIP trips as compact summaries (id, name, currency, archived, day_count, collaborator_count) with text/currency/ID/range filters and bounded paging. Archived trips are included by default; set include_archived=false to exclude them. total is the count matching applied filters before paging; omit filters to discover the collection-wide total, and use limit=0 for count-only totals with no items.",
     "inputSchema": {
       "$schema": "https://json-schema.org/draft/2020-12/schema",
       "additionalProperties": false,
@@ -896,7 +937,7 @@
         },
         "limit": {
           "default": null,
-          "description": "Page size (default 20, maximum 100)",
+          "description": "Page size (default 20, maximum 500; 0 returns totals only)",
           "format": "uint",
           "minimum": 0,
           "type": [

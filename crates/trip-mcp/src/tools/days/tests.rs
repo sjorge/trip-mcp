@@ -79,7 +79,7 @@ fn requires_selector_and_validates_ranges() {
 
     let mut over_limit = base_input();
     over_limit.name_contains = Some("Osaka".into());
-    over_limit.limit = Some(11);
+    over_limit.limit = Some(26);
     assert!(matches!(
         project_days(days, &over_limit),
         Err(QueryError::LimitExceeded { .. })
@@ -132,7 +132,7 @@ fn selectors_by_name_ids_dates_and_range_return_same_matching_days() {
 }
 
 #[test]
-fn days_default_limit_3_max_10_and_paging() {
+fn days_default_limit_3_max_25_and_paging() {
     let days = sample_days();
     let mut input = base_input();
     input.name_contains = Some("Day".into());

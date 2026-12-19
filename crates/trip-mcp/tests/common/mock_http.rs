@@ -27,8 +27,9 @@ impl RecordedRequest {
 #[derive(Debug, Clone)]
 pub struct MockReply {
     pub status: u16,
-    pub body: String,
+    pub body: Vec<u8>,
     pub content_type: String,
+    pub headers: Vec<(String, String)>,
     pub delay: Option<Duration>,
 }
 
@@ -36,8 +37,9 @@ impl MockReply {
     pub fn json(status: u16, value: serde_json::Value) -> Self {
         Self {
             status,
-            body: value.to_string(),
+            body: value.to_string().into_bytes(),
             content_type: "application/json".to_string(),
+            headers: Vec::new(),
             delay: None,
         }
     }
@@ -45,10 +47,26 @@ impl MockReply {
     pub fn text(status: u16, body: impl Into<String>) -> Self {
         Self {
             status,
-            body: body.into(),
+            body: body.into().into_bytes(),
             content_type: "application/json".to_string(),
+            headers: Vec::new(),
             delay: None,
         }
+    }
+
+    pub fn bytes(status: u16, content_type: impl Into<String>, body: impl Into<Vec<u8>>) -> Self {
+        Self {
+            status,
+            body: body.into(),
+            content_type: content_type.into(),
+            headers: Vec::new(),
+            delay: None,
+        }
+    }
+
+    pub fn with_header(mut self, name: impl Into<String>, value: impl Into<String>) -> Self {
+        self.headers.push((name.into(), value.into()));
+        self
     }
 
     pub fn with_delay(mut self, delay: Duration) -> Self {
@@ -152,15 +170,19 @@ impl MockServer {
                         503 => "Service Unavailable",
                         _ => "Status",
                     };
-                    let response = format!(
-                        "HTTP/1.1 {} {}\r\nContent-Type: {}\r\nContent-Length: {}\r\nConnection: close\r\n\r\n{}",
+                    let mut response = format!(
+                        "HTTP/1.1 {} {}\r\nContent-Type: {}\r\nContent-Length: {}\r\nConnection: close\r\n",
                         reply.status,
                         reason,
                         reply.content_type,
-                        reply.body.len(),
-                        reply.body
+                        reply.body.len()
                     );
+                    for (name, value) in &reply.headers {
+                        response.push_str(&format!("{name}: {value}\r\n"));
+                    }
+                    response.push_str("\r\n");
                     let _ = stream.write_all(response.as_bytes()).await;
+                    let _ = stream.write_all(&reply.body).await;
                     let _ = stream.flush().await;
                 });
             }

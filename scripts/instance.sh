@@ -4,7 +4,7 @@
 # All state lives outside this repository (default /tmp/workspace/trip-instance).
 # Never point this at production data or commit generated credentials.
 #
-# Usage: scripts/instance.sh <setup|reset|provision|start|stop|status|check|regression>
+# Usage: scripts/instance.sh <setup|reset|provision|start|stop|status|check|regression|live-suite>
 set -euo pipefail
 
 REPO_ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
@@ -217,8 +217,8 @@ cmd_live_suite() {
     . "$CREDENTIALS_FILE"
     set +a
     cd "$REPO_ROOT"
-    echo "running live suite (PR #329, read-only mode, full lifecycle, context budgets, size report)"
-    cargo test --workspace --locked --test context_budgets --test write_conformance --test live_p2_1 --test live_writes --test live_p4_5 --test response_size_report -- --nocapture
+    echo "running live suite (PR #329, read-only mode, full lifecycle, attachments, context budgets, size report)"
+    cargo test --workspace --locked --test context_budgets --test write_conformance --test live_p2_1 --test live_attachments --test live_writes --test live_p4_5 --test response_size_report -- --nocapture
   )
   echo "live suite complete: scratch cleanup verified by live tests"
 }

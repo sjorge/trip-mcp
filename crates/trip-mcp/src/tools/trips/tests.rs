@@ -89,7 +89,7 @@ fn list_trips_rejects_invalid_range_and_limit() {
     ));
 
     let mut filter = input();
-    filter.limit = Some(101);
+    filter.limit = Some(501);
     assert!(matches!(
         project_trip_list(fixture_trips(), &filter),
         Err(QueryError::LimitExceeded { .. })

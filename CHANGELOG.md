@@ -2,6 +2,30 @@
 
 All notable changes to `trip-mcp` are documented here.
 
+## [Unreleased]
+
+### Added
+
+- Added read-only `get_trip_attachment` tool to retrieve existing trip
+  attachments through the existing TRIP download endpoint, extracting PDF text
+  by default and returning opt-in base64 raw bytes (`include_raw=true`).
+- Added pure-Rust `pdf-extract` (0.12) for client-side PDF text extraction; it
+  was chosen over lower-level `lopdf` because it provides text extraction with
+  no native build dependencies, while raw retrieval remains available when
+  extraction fails.
+- Added synthetic PDF fixture and mock/live attachment tests.
+
+### Changed
+
+- Raised explicit per-call maxima while keeping defaults unchanged: list page
+  limit 100 -> 500, `get_trip_days` page limit 10 -> 25, `get_places` batch
+  limit 50 -> 200.
+- Allowed `limit=0` as a count-only query across paged tools, returning
+  `items: []` with `total`, `offset`, `limit: 0`, and normal `has_more`.
+- Clarified `total` in tool descriptions and docs as the filtered count before
+  paging; omit filters to discover collection-wide totals. Paging envelope shape
+  is unchanged.
+
 ## [1.1.0] - 2026-12-19
 
 ### Added

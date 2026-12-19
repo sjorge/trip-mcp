@@ -95,14 +95,15 @@ a reverse proxy.
 |---|---|---|
 | `list_trips` | `name_contains`, `include_archived` (default true; set false to exclude archived), `currency`, `ids`, `id_min/max`, paging | Page of compact trip summaries (`id,name,currency,archived,day_count,collaborator_count`). |
 | `get_trip` | `trip_id` | Trip notes, currency, archival fields, collaborators, `shared`, linked places `{id,name}`, day summaries with `date,notes,item_count,booking_count`. No detail/share URL. |
-| `get_trip_days` | `trip_id` + at least one of `day_ids`, `name_contains`, `date_from/to`, `day_id_min/max`; `include_media` default false; paging 3/10 | Matching days with full item/booking detail; item places are `{id,name}` references. |
+| `get_trip_days` | `trip_id` + at least one of `day_ids`, `name_contains`, `date_from/to`, `day_id_min/max`; `include_media` default false; paging 3/25 | Matching days with full item/booking detail; item places are `{id,name}` references; media is omitted unless explicitly requested. |
 | `list_bookings` | `trip_id`; `day_ids`, `types`, `text_contains`, `ids`, range, paging | Cross-day booking summaries with day ID and compact attachment metadata. |
 | `list_trip_items` | `trip_id`; `day_ids`, `text_contains`, `statuses`, `place_id`, `paid_by`, `ids`, range, paging | Cross-day item summaries with day reference and compact place ref. |
+| `get_trip_attachment` | `trip_id`, `attachment_id`; `extract_text` default true; `include_raw` default false | Attachment metadata plus extracted PDF `text` and/or opt-in base64 `raw_base64`. Read-only; extraction failure returns `pdf_text_extraction_failed` unless `include_raw=true`, which includes `raw_base64` and `text_extraction_error`. |
 | `get_trip_balance` | `trip_id` | `{available:true, entries:[{user,balance,paid}]}` or `{available:false, reason:"not available for this trip", entries:[]}`. |
 | `get_trip_share` | `trip_id` | `{shared,url,is_full_access}`; the only default read that reveals a share URL. |
 | `list_pending_invitations` | paging | Compact pending invitations for the current user. |
 | `list_places` | optional `trip_id`; `name_contains`, `category_ids`, `favorite`, `visited`, `ids`, range, paging | Compact place summaries; with `trip_id` only places linked to that trip. |
-| `get_places` | `place_ids` (max 50), `include_gpx` default false | `{places:[...]}` full details for requested IDs; raw GPX omitted unless requested. |
+| `get_places` | `place_ids` (max 200), `include_gpx` default false | `{places:[...]}` full details for requested IDs; raw GPX omitted unless requested. |
 | `search_places` | `query` | `{saved:false, results:[...]}` provider search; nothing saved. |
 | `resolve_places` | `queries` | `{saved:false, results:[...]}` provider best-match lookup; nothing saved. |
 | `list_categories` | `name_contains`, `ids`, range, paging | Compact `{id,name,color}` categories. |
@@ -111,11 +112,25 @@ a reverse proxy.
 | `list_checklists` | `trip_id` | Page of metadata for default and named checklists without entries. |
 | `get_checklist` | `trip_id`, optional `list_id`, `text_contains`, `only_unchecked`, paging | Entries of one checklist; default/named isolation. |
 
-Collection envelope: `{items,total,offset,limit,has_more}`. Default list limit
-20, max 100; `get_trip_days` default 3, max 10; `get_places` max 50 IDs.
-Filters are case-insensitive substring/exact matches as appropriate; multi-value
-filters are OR within a field and AND across fields. Invalid ranges (`min > max`)
-and out-of-range limits are validation errors, never silent truncation.
+Collection envelope: `{items,total,offset,limit,has_more}`. `total` is the
+number of items matching the applied filters (within the natural collection
+scope, such as the required `trip_id`) before paging; `has_more` is computed
+from that filtered total and the paging window. Omit optional filters to
+discover the collection-wide total, and apply filters to discover filtered
+totals. `limit=0` is a count-only query: it returns `items: []` with `total`,
+`offset`, `limit: 0`, and `has_more` computed normally, without item payloads.
+
+Default list limit 20, max 500; `get_trip_days` default 3, max 25; `get_places`
+max 200 IDs. Filters are case-insensitive substring/exact matches as
+appropriate; multi-value filters are OR within a field and AND across fields.
+Invalid ranges (`min > max`) and out-of-range limits are validation errors,
+never silent truncation. Media on trip days and GPX on places are intentionally
+omitted unless the explicit opt-in flag is set.
+
+`get_trip_attachment` uses the existing TRIP attachment download route and does
+not modify TRIP. Text extraction is client-side, defaults to on, and validates
+the `%PDF` header before parsing. `include_raw=true` returns base64 and can
+produce a large response, so it is opt-in.
 
 ## Write tools
 
@@ -155,9 +170,10 @@ content:
 ```
 
 Common codes: `invalid_input`, `invalid_update`, `not_found`, `forbidden`,
-`bad_request`, `unauthorized`, `conflict`, `validation_error`, `timeout`,
-`network_error`, `authentication_failed`, `totp_required`, `trip_api_error`,
-`internal_error`. Protocol-level errors (such as calling an unregistered tool)
+`bad_request`, `unauthorized`, `conflict`, `validation_error`,
+`pdf_text_extraction_failed`, `timeout`, `network_error`,
+`authentication_failed`, `totp_required`, `trip_api_error`, `internal_error`.
+Protocol-level errors (such as calling an unregistered tool)
 use standard MCP JSON-RPC `INVALID_PARAMS` and `"tool not found"`.
 
 ## Release binary

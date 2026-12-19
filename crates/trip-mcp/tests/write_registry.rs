@@ -260,6 +260,7 @@ async fn read_only_production_server_keeps_search_and_resolve_read_tools() {
         "get_packing_list",
         "get_places",
         "get_trip",
+        "get_trip_attachment",
         "get_trip_balance",
         "get_trip_days",
         "get_trip_share",

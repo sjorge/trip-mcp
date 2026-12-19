@@ -54,6 +54,9 @@ pub enum ToolError {
     #[error("{0}")]
     NotFound(String),
 
+    #[error("{0}")]
+    PdfTextExtractionFailed(String),
+
     #[error(transparent)]
     Trip(#[from] TripError),
 
@@ -79,11 +82,16 @@ impl ToolError {
         ToolError::Internal(message.into())
     }
 
+    pub fn pdf_text_extraction_failed(message: impl Into<String>) -> Self {
+        ToolError::PdfTextExtractionFailed(message.into())
+    }
+
     pub fn code(&self) -> &'static str {
         match self {
             ToolError::Validation(_) => "invalid_input",
             ToolError::RejectedUpdate(_) => "invalid_update",
             ToolError::NotFound(_) => "not_found",
+            ToolError::PdfTextExtractionFailed(_) => "pdf_text_extraction_failed",
             ToolError::Trip(err) => err.code(),
             ToolError::Internal(_) => "internal_error",
         }
@@ -300,6 +308,7 @@ fn register_all_read_tools(router: ToolRouter<TripMcpServer>) -> ToolRouter<Trip
     let router = crate::tools::trips::register_read_tools(router);
     let router = crate::tools::days::register_read_tools(router);
     let router = crate::tools::bookings::register_read_tools(router);
+    let router = crate::tools::attachments::register_read_tools(router);
     let router = crate::tools::items::register_read_tools(router);
     let router = crate::tools::places::register_read_tools(router);
     let router = crate::tools::categories::register_read_tools(router);

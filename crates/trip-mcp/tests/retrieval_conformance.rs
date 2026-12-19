@@ -12,11 +12,12 @@ use common::mock_http::{MockReply, MockServer};
 use trip_mcp::config::{Auth, Config, Mode};
 use trip_mcp::tools::registry::TripMcpServer;
 
-const READ_TOOL_NAMES: [&str; 17] = [
+const READ_TOOL_NAMES: [&str; 18] = [
     "get_checklist",
     "get_packing_list",
     "get_places",
     "get_trip",
+    "get_trip_attachment",
     "get_trip_balance",
     "get_trip_days",
     "get_trip_share",
@@ -471,6 +472,10 @@ async fn all_read_tools_have_valid_schemas_annotations_and_snapshot() {
         by_name["get_trip_days"].input_schema.get("required"),
         Some(&json!(["trip_id"]))
     );
+    assert_eq!(
+        by_name["get_trip_attachment"].input_schema.get("required"),
+        Some(&json!(["trip_id", "attachment_id"]))
+    );
     assert!(by_name["get_trip_days"]
         .input_schema
         .get("properties")
@@ -725,19 +730,72 @@ async fn cross_domain_collection_envelopes_filters_and_limits() {
     assert_eq!(page["items"].as_array().unwrap().len(), 1);
     assert_eq!(page["has_more"], json!(true));
 
+    // limit=0 returns filtered/unfiltered totals only with unchanged envelope.
+    let unfiltered_count = structured(call(&client, "list_trips", json!({"limit": 0})).await);
+    assert_eq!(unfiltered_count["total"], json!(3));
+    assert_eq!(unfiltered_count["items"], json!([]));
+    assert_eq!(unfiltered_count["offset"], json!(0));
+    assert_eq!(unfiltered_count["limit"], json!(0));
+    assert_eq!(unfiltered_count["has_more"], json!(true));
+    let filtered_count = structured(
+        call(
+            &client,
+            "list_trips",
+            json!({"include_archived": false, "limit": 0}),
+        )
+        .await,
+    );
+    assert_eq!(filtered_count["total"], json!(2));
+    assert_eq!(filtered_count["items"], json!([]));
+    assert_eq!(filtered_count["has_more"], json!(true));
+    let days_count = structured(
+        call(
+            &client,
+            "get_trip_days",
+            json!({"trip_id": 901, "name_contains": "Osaka", "limit": 0}),
+        )
+        .await,
+    );
+    assert_eq!(days_count["total"], json!(1));
+    assert_eq!(days_count["items"], json!([]));
+    assert_eq!(days_count["limit"], json!(0));
+    assert_eq!(days_count["has_more"], json!(true));
+    let places_count = structured(call(&client, "list_places", json!({"limit": 0})).await);
+    assert_eq!(places_count["total"], json!(3));
+    assert_eq!(places_count["items"], json!([]));
+    let checklist_count = structured(
+        call(
+            &client,
+            "get_checklist",
+            json!({"trip_id": 901, "limit": 0}),
+        )
+        .await,
+    );
+    assert_eq!(
+        checklist_count
+            .as_object()
+            .expect("count envelope")
+            .keys()
+            .map(String::as_str)
+            .collect::<BTreeSet<_>>(),
+        BTreeSet::from(["has_more", "items", "limit", "offset", "total"])
+    );
+    assert_eq!(checklist_count["items"], json!([]));
+    assert_eq!(checklist_count["limit"], json!(0));
+
     // invalid ranges/limits are validation errors across domains and never
     // reach the backend.
     let requests_before = mock.request_count();
     let invalid_calls = [
         ("list_trips", json!({"id_min": 10, "id_max": 5})),
-        ("list_trips", json!({"limit": 101})),
+        ("list_trips", json!({"limit": 501})),
         (
             "get_trip_days",
             json!({"trip_id": 901, "day_id_min": 10, "day_id_max": 5}),
         ),
         (
             "get_trip_days",
-            json!({"trip_id": 901, "name_contains": "Osaka", "limit": 11}),
+            json!({"trip_id": 901, "name_contains": "Osaka", "limit": 26}),
         ),
         (
             "list_bookings",
@@ -747,14 +805,14 @@ async fn cross_domain_collection_envelopes_filters_and_limits() {
             "list_trip_items",
             json!({"trip_id": 901, "id_min": 10, "id_max": 5}),
         ),
-        ("list_trip_items", json!({"trip_id": 901, "limit": 0})),
+        ("list_trip_items", json!({"trip_id": 901, "limit": 501})),
         ("list_places", json!({"id_min": 10, "id_max": 5})),
-        ("list_places", json!({"limit": 101})),
+        ("list_places", json!({"limit": 501})),
         ("list_categories", json!({"id_min": 10, "id_max": 5})),
         ("get_places", json!({"place_ids": []})),
-        ("get_packing_list", json!({"trip_id": 901, "limit": 101})),
-        ("get_checklist", json!({"trip_id": 901, "limit": 0})),
-        ("list_pending_invitations", json!({"limit": 101})),
+        ("get_packing_list", json!({"trip_id": 901, "limit": 501})),
+        ("get_checklist", json!({"trip_id": 901, "limit": 501})),
+        ("list_pending_invitations", json!({"limit": 501})),
     ];
     for (tool, arguments) in invalid_calls {
         let result = call(&client, tool, arguments.clone()).await;
