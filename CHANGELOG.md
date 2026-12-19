@@ -31,6 +31,8 @@ All notable changes to `trip-mcp` are documented here.
 - Clarified `total` in tool descriptions and docs as the filtered count before
   paging; omit filters to discover collection-wide totals. Paging envelope shape
   is unchanged.
+- Switched release builds from fat LTO with one codegen unit to ThinLTO with
+  default parallel codegen units for faster release builds and relinks.
 
 ## [1.1.0] - 2026-12-19
 
