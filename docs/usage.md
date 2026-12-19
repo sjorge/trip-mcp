@@ -96,7 +96,7 @@ a reverse proxy.
 | `list_trips` | `name_contains`, `include_archived` (default true; set false to exclude archived), `currency`, `ids`, `id_min/max`, paging | Page of compact trip summaries (`id,name,currency,archived,day_count,collaborator_count`). |
 | `get_trip` | `trip_id` | Trip notes, currency, archival fields, collaborators, `shared`, linked places `{id,name}`, day summaries with `date,notes,item_count,booking_count`. No detail/share URL. |
 | `get_trip_days` | `trip_id` + at least one of `day_ids`, `name_contains`, `date_from/to`, `day_id_min/max`; `include_media` default false; paging 3/25 | Matching days with full item/booking detail; item places are `{id,name}` references; media is omitted unless explicitly requested. |
-| `list_bookings` | `trip_id`; `day_ids`, `types`, `text_contains`, `ids`, range, paging | Cross-day booking summaries with day ID and compact attachment metadata. |
+| `list_bookings` | `trip_id`; `day_ids`, `types`, `text_contains`, `ids`, range, paging; `aggregate` default true | Cross-day booking summaries with compact attachment metadata and `rows: [{id,day_id}]` (`aggregate=true` by default merges rows matching all booking fields except `id`/`day_id`; set `aggregate=false` for raw per-day rows). |
 | `list_trip_items` | `trip_id`; `day_ids`, `text_contains`, `statuses`, `place_id`, `paid_by`, `ids`, range, paging | Cross-day item summaries with day reference and compact place ref. |
 | `list_trip_attachments` | `trip_id`; `filename_contains`, `ids`, paging | Page of compact trip attachment metadata (`id,filename,file_size`). |
 | `get_trip_attachment` | `trip_id`, `attachment_id`; `extract_text` default true; `include_raw` default false | Attachment metadata plus extracted PDF `text` and/or opt-in base64 `raw_base64`. Read-only; extraction failure returns `pdf_text_extraction_failed` unless `include_raw=true`, which includes `raw_base64` and `text_extraction_error`. |
@@ -127,6 +127,14 @@ appropriate; multi-value filters are OR within a field and AND across fields.
 Invalid ranges (`min > max`) and out-of-range limits are validation errors,
 never silent truncation. Media on trip days and GPX on places are intentionally
 omitted unless the explicit opt-in flag is set.
+
+`list_bookings` always returns each booking item with a `rows: [{id,day_id}]`
+array so non-aggregated and aggregated responses share one shape. With
+`aggregate=true` (the default), filters apply to raw booking rows before
+grouping, rows with matching `type`, `label`, `reference`, `notes`, and
+attachment metadata are merged, and `total` counts the resulting groups (use
+`aggregate=false` for raw per-day rows and `limit=0` for the raw booking-row
+count). Rows are sorted by `(day_id, id)`.
 
 `list_trip_attachments` discovers attachment IDs and metadata from the trip
 detail payload without scanning bookings or items. `get_trip_attachment` then

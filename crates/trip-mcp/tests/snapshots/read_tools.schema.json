@@ -388,11 +388,16 @@
       "openWorldHint": false,
       "readOnlyHint": true
     },
-    "description": "List bookings for one trip across its days with day reference and compact attachment metadata. Supports day, type, text, ID/range filters and bounded paging. total is the count matching applied filters before paging; omit filters to discover the trip-wide total, and use limit=0 for count-only totals with no items.",
+    "description": "List bookings for one trip across its days with compact attachment metadata. Each item always contains a rows array of {id, day_id} references. By default aggregate=true merges booking rows whose type, label, reference, notes and attachments match into one item with multiple rows; set aggregate=false for raw per-day booking rows. Supports day, type, text, ID/range filters and bounded paging. total is the count of returned items after any grouping and filtering before paging; omit filters to discover the trip-wide total, and use limit=0 for count-only totals with no items (use aggregate=false with limit=0 for the raw booking-row count).",
     "inputSchema": {
       "$schema": "https://json-schema.org/draft/2020-12/schema",
       "additionalProperties": false,
       "properties": {
+        "aggregate": {
+          "default": true,
+          "description": "Merge booking rows whose type, label, reference, notes and attachments match into one item with multiple rows (default true; set false for raw per-day rows)",
+          "type": "boolean"
+        },
         "day_ids": {
           "default": null,
           "description": "Day IDs to include",

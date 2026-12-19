@@ -2,13 +2,29 @@
 
 All notable changes to `trip-mcp` are documented here.
 
-## [1.1.1] - 2026-12-19
+## [1.2.0] - 2026-12-19
 
 ### Added
 
 - Added read-only `list_trip_attachments` tool to discover a trip's attachments
   as compact `{id,filename,file_size}` metadata with filename/ID filters and
   bounded paging.
+- Added `aggregate` option to `list_bookings` (default `true`) to merge booking
+  rows whose type, label, reference, notes, and attachments all match into one
+  item with multiple `rows: [{id, day_id}]` entries.
+
+### Changed
+
+- Changed `list_bookings` items to always expose `rows: [{id, day_id}]`
+  (multiple entries with default `aggregate=true`; one entry per raw booking
+  with `aggregate=false`) instead of top-level `id` and `day_id`. With
+  `aggregate=true`, filters apply before grouping and `total` counts grouped
+  items before paging.
+
+## [1.1.1] - 2026-12-19
+
+### Added
+
 - Added read-only `get_trip_attachment` tool to retrieve existing trip
   attachments through the existing TRIP download endpoint, extracting PDF text
   by default and returning opt-in base64 raw bytes (`include_raw=true`).

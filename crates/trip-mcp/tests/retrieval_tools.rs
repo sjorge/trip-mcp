@@ -140,6 +140,23 @@ fn trip_detail_with_extra_day() -> Value {
                 "notes": "Window seat",
                 "day_id": 202,
                 "attachments": []
+            },
+            {
+                "id": 604,
+                "type": "hotel",
+                "label": "Synthetic Hotel Booking",
+                "reference": "CONF-EXAMPLE-001",
+                "notes": "Synthetic booking notes",
+                "day_id": 202,
+                "attachments": [
+                    {
+                        "id": 701,
+                        "filename": "example-confirmation.pdf",
+                        "file_size": 1234,
+                        "stored_filename": "example-stored.pdf",
+                        "uploaded_by": "owner"
+                    }
+                ]
             }
         ]
     }));
@@ -178,7 +195,7 @@ async fn days_bookings_items_over_mcp_with_mock_api() {
     assert_eq!(day["id"], json!(202));
     assert_eq!(day["label"], json!("Osaka Castle Day"));
     assert_eq!(day["items"].as_array().unwrap().len(), 2);
-    assert_eq!(day["bookings"].as_array().unwrap().len(), 2);
+    assert_eq!(day["bookings"].as_array().unwrap().len(), 3);
     let place = &day["items"][1]["place"];
     assert_eq!(place, &json!({"id": 402, "name": "Synthetic Park"}));
     assert!(!by_name
@@ -230,7 +247,7 @@ async fn days_bookings_items_over_mcp_with_mock_api() {
     .await;
     assert_eq!(over_limit.is_error, Some(true));
 
-    // list_bookings
+    // list_bookings aggregates by default.
     let bookings = structured(
         call(
             &client,
@@ -240,15 +257,51 @@ async fn days_bookings_items_over_mcp_with_mock_api() {
         .await,
     );
     assert_eq!(bookings["total"], json!(2));
+    let hotel = bookings["items"]
+        .as_array()
+        .unwrap()
+        .iter()
+        .find(|b| b["type"] == json!("hotel"))
+        .expect("aggregated hotel");
     assert_eq!(
-        bookings["items"]
+        hotel["rows"],
+        json!([
+            {"id": 601, "day_id": 201},
+            {"id": 604, "day_id": 202}
+        ])
+    );
+    let aggregated = structured(
+        call(
+            &client,
+            "list_bookings",
+            json!({"trip_id": 101, "types": ["flight", "hotel"], "aggregate": true}),
+        )
+        .await,
+    );
+    assert_eq!(aggregated, bookings);
+    let raw_bookings = structured(
+        call(
+            &client,
+            "list_bookings",
+            json!({"trip_id": 101, "types": ["flight", "hotel"], "aggregate": false}),
+        )
+        .await,
+    );
+    assert_eq!(raw_bookings["total"], json!(3));
+    assert_eq!(
+        raw_bookings["items"]
             .as_array()
             .unwrap()
             .iter()
-            .map(|b| b["id"].as_i64().unwrap())
+            .map(|b| b["rows"][0]["id"].as_i64().unwrap())
             .collect::<Vec<_>>(),
-        vec![601, 603]
+        vec![601, 603, 604]
     );
+    assert!(raw_bookings["items"]
+        .as_array()
+        .unwrap()
+        .iter()
+        .all(|b| b["rows"].as_array().map(Vec::len) == Some(1)));
     let typed = structured(
         call(
             &client,
@@ -258,8 +311,10 @@ async fn days_bookings_items_over_mcp_with_mock_api() {
         .await,
     );
     assert_eq!(typed["total"], json!(1));
-    assert_eq!(typed["items"][0]["id"], json!(603));
-    assert_eq!(typed["items"][0]["day_id"], json!(202));
+    assert_eq!(typed["items"][0]["rows"][0]["id"], json!(603));
+    assert_eq!(typed["items"][0]["rows"][0]["day_id"], json!(202));
+    assert!(typed["items"][0].get("id").is_none());
+    assert!(typed["items"][0].get("day_id").is_none());
 
     // list_trip_items
     let items = structured(

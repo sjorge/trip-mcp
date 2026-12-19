@@ -1,4 +1,4 @@
-use std::collections::HashSet;
+use std::collections::{HashMap, HashSet};
 use std::sync::Arc;
 
 use rmcp::handler::server::router::tool::ToolRouter;
@@ -54,18 +54,79 @@ pub struct ListBookingsInput {
     #[serde(default)]
     #[schemars(description = "Page size (default 20, maximum 500; 0 returns totals only)")]
     pub limit: Option<usize>,
+
+    #[serde(default = "default_aggregate")]
+    #[schemars(
+        description = "Merge booking rows whose type, label, reference, notes and attachments match into one item with multiple rows (default true; set false for raw per-day rows)"
+    )]
+    pub aggregate: bool,
+}
+
+fn default_aggregate() -> bool {
+    true
+}
+
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize, JsonSchema)]
+pub struct BookingRow {
+    pub id: i64,
+    pub day_id: i64,
 }
 
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize, JsonSchema)]
 pub struct BookingSummary {
-    pub id: i64,
-    pub day_id: i64,
     #[serde(rename = "type")]
     pub booking_type: String,
     pub label: String,
     pub reference: Option<String>,
     pub notes: Option<String>,
     pub attachments: Vec<AttachmentMeta>,
+    pub rows: Vec<BookingRow>,
+}
+
+#[derive(Debug, PartialEq, Eq, Hash)]
+struct BookingGroupKey {
+    booking_type: String,
+    label: String,
+    reference: Option<String>,
+    notes: Option<String>,
+    attachments: Vec<(i64, String, i64)>,
+}
+
+fn booking_group_key(booking: &BookingSummary) -> BookingGroupKey {
+    let mut attachments: Vec<(i64, String, i64)> = booking
+        .attachments
+        .iter()
+        .map(|attachment| {
+            (
+                attachment.id,
+                attachment.filename.clone(),
+                attachment.file_size,
+            )
+        })
+        .collect();
+    attachments.sort_unstable();
+    BookingGroupKey {
+        booking_type: booking.booking_type.clone(),
+        label: booking.label.clone(),
+        reference: booking.reference.clone(),
+        notes: booking.notes.clone(),
+        attachments,
+    }
+}
+
+fn aggregate_bookings(bookings: Vec<BookingSummary>) -> Vec<BookingSummary> {
+    let mut group_index: HashMap<BookingGroupKey, usize> = HashMap::new();
+    let mut grouped: Vec<BookingSummary> = Vec::new();
+    for booking in bookings {
+        let key = booking_group_key(&booking);
+        if let Some(&index) = group_index.get(&key) {
+            grouped[index].rows.extend(booking.rows);
+        } else {
+            group_index.insert(key, grouped.len());
+            grouped.push(booking);
+        }
+    }
+    grouped
 }
 
 fn project_bookings(
@@ -122,17 +183,30 @@ fn project_bookings(
                 continue;
             }
             bookings.push(BookingSummary {
-                id: booking.id,
-                day_id: booking_day_id,
                 booking_type,
                 label: booking.label,
                 reference: booking.reference,
                 notes: booking.notes,
                 attachments: booking.attachments.into_iter().map(Into::into).collect(),
+                rows: vec![BookingRow {
+                    id: booking.id,
+                    day_id: booking_day_id,
+                }],
             });
         }
     }
-    sort_by_key_stable(&mut bookings, |booking| (booking.day_id, booking.id));
+    sort_by_key_stable(&mut bookings, |booking| {
+        let row = booking.rows.first();
+        (
+            row.map_or(i64::MAX, |row| row.day_id),
+            row.map_or(i64::MAX, |row| row.id),
+        )
+    });
+    let bookings = if input.aggregate {
+        aggregate_bookings(bookings)
+    } else {
+        bookings
+    };
     Ok(Page::from_filtered(bookings, offset, limit))
 }
 
@@ -153,7 +227,7 @@ pub fn register_read_tools(router: ToolRouter<TripMcpServer>) -> ToolRouter<Trip
         router,
         ToolSpec::read(
             "list_bookings",
-            "List bookings for one trip across its days with day reference and compact attachment metadata. Supports day, type, text, ID/range filters and bounded paging. total is the count matching applied filters before paging; omit filters to discover the trip-wide total, and use limit=0 for count-only totals with no items.",
+            "List bookings for one trip across its days with compact attachment metadata. Each item always contains a rows array of {id, day_id} references. By default aggregate=true merges booking rows whose type, label, reference, notes and attachments match into one item with multiple rows; set aggregate=false for raw per-day booking rows. Supports day, type, text, ID/range filters and bounded paging. total is the count of returned items after any grouping and filtering before paging; omit filters to discover the trip-wide total, and use limit=0 for count-only totals with no items (use aggregate=false with limit=0 for the raw booking-row count).",
         ),
         list_bookings_handler,
     )

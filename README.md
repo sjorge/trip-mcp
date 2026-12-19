@@ -23,7 +23,9 @@ tools with explicit selectors, filters, and bounded paging.
   `{ "items": [...], "total": n, "offset": n, "limit": n, "has_more": bool }`
   with deterministic sorting and filtering before paging. `total` is the count
   matching applied filters before paging; omit filters for the collection-wide
-  total and use `limit=0` for count-only queries with no items.
+  total and use `limit=0` for count-only queries with no items. `list_bookings`
+  items use a uniform `rows: [{id, day_id}]` array and merge repeated multi-day
+  bookings by default (`aggregate=true`; set `aggregate=false` for raw rows).
 - **Attachment retrieval:** `list_trip_attachments` discovers a trip's
   attachments with compact metadata, and `get_trip_attachment` downloads one,
   extracts PDF text by default, and returns raw base64 only when explicitly
