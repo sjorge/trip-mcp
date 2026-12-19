@@ -765,6 +765,71 @@
       "openWorldHint": false,
       "readOnlyHint": true
     },
+    "description": "List attachments for one trip as compact metadata (id, filename, file_size) with filename/ID filters and bounded paging. total is the count matching applied filters before paging; omit filters to discover the trip-wide total, and use limit=0 for count-only totals with no items.",
+    "inputSchema": {
+      "$schema": "https://json-schema.org/draft/2020-12/schema",
+      "additionalProperties": false,
+      "properties": {
+        "filename_contains": {
+          "default": null,
+          "description": "Case-insensitive substring match on attachment filename",
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "ids": {
+          "default": null,
+          "description": "Exact attachment IDs to include",
+          "items": {
+            "format": "int64",
+            "type": "integer"
+          },
+          "type": [
+            "array",
+            "null"
+          ]
+        },
+        "limit": {
+          "default": null,
+          "description": "Page size (default 20, maximum 500; 0 returns totals only)",
+          "format": "uint",
+          "minimum": 0,
+          "type": [
+            "integer",
+            "null"
+          ]
+        },
+        "offset": {
+          "default": null,
+          "description": "Paging offset (default 0)",
+          "format": "uint",
+          "minimum": 0,
+          "type": [
+            "integer",
+            "null"
+          ]
+        },
+        "trip_id": {
+          "description": "Trip ID",
+          "format": "int64",
+          "type": "integer"
+        }
+      },
+      "required": [
+        "trip_id"
+      ],
+      "type": "object"
+    },
+    "name": "list_trip_attachments"
+  },
+  {
+    "annotations": {
+      "destructiveHint": false,
+      "idempotentHint": true,
+      "openWorldHint": false,
+      "readOnlyHint": true
+    },
     "description": "List itinerary item summaries for one trip across days with day reference. Place is a compact {id,name} reference, never a nested place payload. Supports day, text, status, place, paid_by, ID/range filters and bounded paging. total is the count matching applied filters before paging; omit filters to discover the trip-wide total, and use limit=0 for count-only totals with no items.",
     "inputSchema": {
       "$schema": "https://json-schema.org/draft/2020-12/schema",

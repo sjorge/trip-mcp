@@ -1,4 +1,5 @@
 use std::any::Any;
+use std::collections::HashSet;
 use std::panic::{catch_unwind, AssertUnwindSafe};
 use std::sync::Arc;
 
@@ -8,6 +9,32 @@ use schemars::JsonSchema;
 use serde::{Deserialize, Serialize};
 
 use crate::tools::registry::{register_tool, ToolContext, ToolError, ToolSpec, TripMcpServer};
+use crate::tools::views::{AttachmentMeta, DEFAULT_PAGE_LIMIT, MAX_PAGE_LIMIT};
+use crate::trip::api::trips::TripDetailWire;
+use crate::trip::query::{contains_ci, resolve_limit, sort_by_key_stable, Page, QueryError};
+
+#[derive(Debug, Deserialize, JsonSchema)]
+#[serde(deny_unknown_fields)]
+pub struct ListTripAttachmentsInput {
+    #[schemars(description = "Trip ID")]
+    pub trip_id: i64,
+
+    #[serde(default)]
+    #[schemars(description = "Case-insensitive substring match on attachment filename")]
+    pub filename_contains: Option<String>,
+
+    #[serde(default)]
+    #[schemars(description = "Exact attachment IDs to include")]
+    pub ids: Option<Vec<i64>>,
+
+    #[serde(default)]
+    #[schemars(description = "Paging offset (default 0)")]
+    pub offset: Option<usize>,
+
+    #[serde(default)]
+    #[schemars(description = "Page size (default 20, maximum 500; 0 returns totals only)")]
+    pub limit: Option<usize>,
+}
 
 #[derive(Debug, Deserialize, JsonSchema)]
 #[serde(deny_unknown_fields)]
@@ -188,6 +215,47 @@ fn hex_value(byte: u8) -> Option<u8> {
     }
 }
 
+fn project_trip_attachments(
+    trip: TripDetailWire,
+    input: &ListTripAttachmentsInput,
+) -> Result<Page<AttachmentMeta>, QueryError> {
+    let offset = input.offset.unwrap_or(0);
+    let limit = resolve_limit(input.limit, DEFAULT_PAGE_LIMIT, MAX_PAGE_LIMIT)?;
+    let id_set: Option<HashSet<i64>> = input.ids.as_ref().map(|ids| ids.iter().copied().collect());
+    let mut attachments: Vec<AttachmentMeta> = trip
+        .attachments
+        .into_iter()
+        .filter(|attachment| {
+            if let Some(name) = input.filename_contains.as_deref() {
+                if !contains_ci(&attachment.filename, name) {
+                    return false;
+                }
+            }
+            if let Some(ids) = id_set.as_ref() {
+                if !ids.contains(&attachment.id) {
+                    return false;
+                }
+            }
+            true
+        })
+        .map(Into::into)
+        .collect();
+    sort_by_key_stable(&mut attachments, |attachment| {
+        (attachment.filename.clone(), attachment.id)
+    });
+    Ok(Page::from_filtered(attachments, offset, limit))
+}
+
+async fn list_trip_attachments_handler(
+    context: Arc<ToolContext>,
+    input: ListTripAttachmentsInput,
+) -> Result<Page<AttachmentMeta>, ToolError> {
+    resolve_limit(input.limit, DEFAULT_PAGE_LIMIT, MAX_PAGE_LIMIT)
+        .map_err(|err| ToolError::validation(err.to_string()))?;
+    let trip = context.client.fetch_trip(input.trip_id).await?;
+    project_trip_attachments(trip, &input).map_err(|err| ToolError::validation(err.to_string()))
+}
+
 async fn get_trip_attachment_handler(
     context: Arc<ToolContext>,
     input: GetTripAttachmentInput,
@@ -236,6 +304,14 @@ async fn get_trip_attachment_handler(
 }
 
 pub fn register_read_tools(router: ToolRouter<TripMcpServer>) -> ToolRouter<TripMcpServer> {
+    let router = register_tool(
+        router,
+        ToolSpec::read(
+            "list_trip_attachments",
+            "List attachments for one trip as compact metadata (id, filename, file_size) with filename/ID filters and bounded paging. total is the count matching applied filters before paging; omit filters to discover the trip-wide total, and use limit=0 for count-only totals with no items.",
+        ),
+        list_trip_attachments_handler,
+    );
     register_tool(
         router,
         ToolSpec::read(

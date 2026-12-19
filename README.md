@@ -9,11 +9,11 @@ tools with explicit selectors, filters, and bounded paging.
 
 - **Two transports:** local `stdio` and MCP Streamable HTTP at `/mcp`
   (configurable), with sessions and streaming responses.
-- **Complete tool surface:** 18 read-only tools and 36 write tools grouped by
+- **Complete tool surface:** 19 read-only tools and 36 write tools grouped by
   domain (trips, days, items, bookings, places, categories, packing,
   checklists, sharing, and collaboration).
 - **Safe mode:** `--read-only` / `TRIP_MCP_READ_ONLY=true` registers only the
-  18 read tools. Write tools disappear from `tools/list` and cannot be called.
+  19 read tools. Write tools disappear from `tools/list` and cannot be called.
   Provider lookups (`search_places`, `resolve_places`) remain available.
 - **Progressive disclosure:** `get_trip` returns notes, currency, archival
   fields, collaborators, linked place references, and day summaries with
@@ -24,9 +24,10 @@ tools with explicit selectors, filters, and bounded paging.
   with deterministic sorting and filtering before paging. `total` is the count
   matching applied filters before paging; omit filters for the collection-wide
   total and use `limit=0` for count-only queries with no items.
-- **Attachment retrieval:** `get_trip_attachment` downloads an existing booking
-  or item attachment, extracts PDF text by default, and returns raw base64 only
-  when explicitly requested.
+- **Attachment retrieval:** `list_trip_attachments` discovers a trip's
+  attachments with compact metadata, and `get_trip_attachment` downloads one,
+  extracts PDF text by default, and returns raw base64 only when explicitly
+  requested.
 - **Explicit errors:** tool failures return `isError: true` with structured
   `{ "error": { "code": "...", "message": "..." } }` JSON.
 - **Secret hygiene:** secrets use redacted wrappers in debug/log output, never
@@ -110,17 +111,18 @@ trip-mcp stdio --read-only ...
 # or: TRIP_MCP_READ_ONLY=true trip-mcp http ...
 ```
 
-In read-only mode only the 18 read tools are registered. Write tools are absent
+In read-only mode only the 19 read tools are registered. Write tools are absent
 from `tools/list`, and direct calls fail as unknown tools. `search_places` and
 `resolve_places` remain available.
 
 ## Tool overview
 
-**Read tools (18):** `list_trips`, `get_trip`, `get_trip_days`,
-`list_bookings`, `list_trip_items`, `get_trip_attachment`, `get_trip_balance`,
-`get_trip_share`, `list_pending_invitations`, `list_places`, `get_places`,
-`search_places`, `resolve_places`, `list_categories`, `list_packing_lists`,
-`get_packing_list`, `list_checklists`, `get_checklist`.
+**Read tools (19):** `list_trips`, `get_trip`, `get_trip_days`,
+`list_bookings`, `list_trip_items`, `list_trip_attachments`,
+`get_trip_attachment`, `get_trip_balance`, `get_trip_share`,
+`list_pending_invitations`, `list_places`, `get_places`, `search_places`,
+`resolve_places`, `list_categories`, `list_packing_lists`, `get_packing_list`,
+`list_checklists`, `get_checklist`.
 
 **Write tools (36):**
 

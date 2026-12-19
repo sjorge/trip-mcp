@@ -6,6 +6,9 @@ All notable changes to `trip-mcp` are documented here.
 
 ### Added
 
+- Added read-only `list_trip_attachments` tool to discover a trip's attachments
+  as compact `{id,filename,file_size}` metadata with filename/ID filters and
+  bounded paging.
 - Added read-only `get_trip_attachment` tool to retrieve existing trip
   attachments through the existing TRIP download endpoint, extracting PDF text
   by default and returning opt-in base64 raw bytes (`include_raw=true`).

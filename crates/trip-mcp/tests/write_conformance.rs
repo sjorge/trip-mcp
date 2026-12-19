@@ -13,7 +13,7 @@ use common::mock_http::{MockReply, MockServer, RecordedRequest};
 use trip_mcp::config::{Auth, Config, Mode};
 use trip_mcp::tools::registry::TripMcpServer;
 
-const READ_TOOLS: [&str; 18] = [
+const READ_TOOLS: [&str; 19] = [
     "get_checklist",
     "get_packing_list",
     "get_places",
@@ -28,6 +28,7 @@ const READ_TOOLS: [&str; 18] = [
     "list_packing_lists",
     "list_pending_invitations",
     "list_places",
+    "list_trip_attachments",
     "list_trip_items",
     "list_trips",
     "resolve_places",
@@ -188,7 +189,7 @@ fn collect_strings(value: &Value, out: &mut Vec<String>) {
 async fn full_and_read_only_tool_surfaces_annotations_and_no_quirk_leaks() {
     let mock = MockServer::start(|_, _| MockReply::json(200, json!([]))).await;
 
-    // default mode: all 18 read + 36 write tools.
+    // default mode: all 19 read + 36 write tools.
     let server = TripMcpServer::from_config(&config(&mock.base_url(), false)).unwrap();
     let (client, task) = connect(server).await;
     let tools = client.list_tools(None).await.unwrap().tools;
@@ -203,7 +204,7 @@ async fn full_and_read_only_tool_surfaces_annotations_and_no_quirk_leaks() {
         .collect();
     let actual: BTreeSet<&str> = by_name.keys().copied().collect();
     assert_eq!(actual, expected);
-    assert_eq!(tools.len(), 54);
+    assert_eq!(tools.len(), 55);
     assert!(!by_name.contains_key("placeholder"));
 
     for tool in &tools {
@@ -343,7 +344,7 @@ async fn full_and_read_only_tool_surfaces_annotations_and_no_quirk_leaks() {
     client.cancel().await.unwrap();
     let _ = task.await;
 
-    // read-only mode: exactly 18 read tools, no writes.
+    // read-only mode: exactly 19 read tools, no writes.
     let readonly_server = TripMcpServer::from_config(&config(&mock.base_url(), true)).unwrap();
     let (readonly, readonly_task) = connect(readonly_server).await;
     let readonly_tools = readonly.list_tools(None).await.unwrap().tools;

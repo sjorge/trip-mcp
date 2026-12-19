@@ -12,7 +12,7 @@ use common::mock_http::{MockReply, MockServer};
 use trip_mcp::config::{Auth, Config, Mode};
 use trip_mcp::tools::registry::TripMcpServer;
 
-const READ_TOOL_NAMES: [&str; 18] = [
+const READ_TOOL_NAMES: [&str; 19] = [
     "get_checklist",
     "get_packing_list",
     "get_places",
@@ -27,6 +27,7 @@ const READ_TOOL_NAMES: [&str; 18] = [
     "list_packing_lists",
     "list_pending_invitations",
     "list_places",
+    "list_trip_attachments",
     "list_trip_items",
     "list_trips",
     "resolve_places",

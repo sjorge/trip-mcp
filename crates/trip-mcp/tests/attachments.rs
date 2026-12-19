@@ -35,6 +35,41 @@ async fn connect_attachment_mock() -> (
 ) {
     let sample = SAMPLE_PDF.to_vec();
     let mock = MockServer::start(move |req, _| match req.path.as_str() {
+        "/api/trips/901" => MockReply::json(
+            200,
+            json!({
+                "id": 901,
+                "name": "Synthetic Attachment Trip",
+                "days": [],
+                "places": [],
+                "collaborators": [],
+                "shared": false,
+                "attachments": [
+                    {
+                        "id": 947,
+                        "filename": "zeta.pdf",
+                        "file_size": 300,
+                        "stored_filename": "stored-zeta.pdf",
+                        "uploaded_by": "owner"
+                    },
+                    {
+                        "id": 946,
+                        "filename": "Alpha.pdf",
+                        "file_size": 200,
+                        "stored_filename": "stored-alpha.pdf",
+                        "uploaded_by": "owner"
+                    },
+                    {
+                        "id": 941,
+                        "filename": "example-reservation.pdf",
+                        "file_size": 123,
+                        "stored_filename": "stored-example.pdf",
+                        "uploaded_by": "friend"
+                    }
+                ]
+            }),
+        ),
+        "/api/trips/999" => MockReply::text(404, r#"{"detail":"Not found"}"#),
         "/api/trips/901/attachments/941/download" => {
             MockReply::bytes(200, "application/pdf", sample.clone()).with_header(
                 "Content-Disposition",
@@ -77,10 +112,16 @@ async fn call(
     client: &rmcp::service::RunningService<RoleClient, ()>,
     arguments: Value,
 ) -> rmcp::model::CallToolResult {
+    call_tool(client, "get_trip_attachment", arguments).await
+}
+
+async fn call_tool(
+    client: &rmcp::service::RunningService<RoleClient, ()>,
+    name: &'static str,
+    arguments: Value,
+) -> rmcp::model::CallToolResult {
     client
-        .call_tool(
-            CallToolRequestParams::new("get_trip_attachment").with_arguments(args(arguments)),
-        )
+        .call_tool(CallToolRequestParams::new(name).with_arguments(args(arguments)))
         .await
         .expect("call_tool request")
 }
@@ -100,6 +141,132 @@ fn error_code(result: rmcp::model::CallToolResult) -> String {
         .as_str()
         .expect("error code string")
         .to_string()
+}
+
+#[tokio::test]
+async fn list_trip_attachments_filters_sorts_pages_and_counts_only() {
+    let (client, server_task, mock) = connect_attachment_mock().await;
+
+    let page =
+        structured(call_tool(&client, "list_trip_attachments", json!({"trip_id": 901})).await);
+    assert_eq!(
+        page.as_object()
+            .expect("page envelope")
+            .keys()
+            .map(String::as_str)
+            .collect::<std::collections::BTreeSet<_>>(),
+        std::collections::BTreeSet::from(["has_more", "items", "limit", "offset", "total"])
+    );
+    assert_eq!(page["total"], json!(3));
+    assert_eq!(page["limit"], json!(20));
+    assert_eq!(page["has_more"], json!(false));
+    assert_eq!(
+        page["items"]
+            .as_array()
+            .expect("items array")
+            .iter()
+            .map(|item| item["filename"].as_str().expect("filename"))
+            .collect::<Vec<_>>(),
+        vec!["Alpha.pdf", "example-reservation.pdf", "zeta.pdf"]
+    );
+    for item in page["items"].as_array().expect("items array") {
+        let keys: std::collections::BTreeSet<&str> = item
+            .as_object()
+            .expect("attachment object")
+            .keys()
+            .map(String::as_str)
+            .collect();
+        assert_eq!(
+            keys,
+            std::collections::BTreeSet::from(["file_size", "filename", "id"])
+        );
+    }
+    assert_eq!(
+        mock.requests()[0].path,
+        "/api/trips/901",
+        "list_trip_attachments should fetch the trip detail route"
+    );
+    assert_eq!(
+        mock.requests()[0]
+            .headers
+            .get("x-api-token")
+            .map(String::as_str),
+        Some("synthetic-token")
+    );
+
+    let filtered = structured(
+        call_tool(
+            &client,
+            "list_trip_attachments",
+            json!({"trip_id": 901, "filename_contains": "RESERVATION"}),
+        )
+        .await,
+    );
+    assert_eq!(filtered["total"], json!(1));
+    assert_eq!(filtered["items"][0]["id"], json!(941));
+
+    let by_ids = structured(
+        call_tool(
+            &client,
+            "list_trip_attachments",
+            json!({"trip_id": 901, "ids": [947, 941]}),
+        )
+        .await,
+    );
+    assert_eq!(by_ids["total"], json!(2));
+    assert_eq!(
+        by_ids["items"]
+            .as_array()
+            .expect("items array")
+            .iter()
+            .map(|item| item["id"].as_i64().expect("id"))
+            .collect::<Vec<_>>(),
+        vec![941, 947]
+    );
+
+    let paged = structured(
+        call_tool(
+            &client,
+            "list_trip_attachments",
+            json!({"trip_id": 901, "limit": 1, "offset": 1}),
+        )
+        .await,
+    );
+    assert_eq!(paged["total"], json!(3));
+    assert_eq!(paged["items"].as_array().expect("items").len(), 1);
+    assert_eq!(paged["items"][0]["id"], json!(941));
+    assert_eq!(paged["has_more"], json!(true));
+    assert_eq!(paged["offset"], json!(1));
+    assert_eq!(paged["limit"], json!(1));
+
+    let count_only = structured(
+        call_tool(
+            &client,
+            "list_trip_attachments",
+            json!({"trip_id": 901, "filename_contains": "a", "limit": 0}),
+        )
+        .await,
+    );
+    assert_eq!(count_only["total"], json!(3));
+    assert_eq!(count_only["items"], json!([]));
+    assert_eq!(count_only["limit"], json!(0));
+    assert_eq!(count_only["has_more"], json!(true));
+
+    let requests_before = mock.request_count();
+    let over_limit = call_tool(
+        &client,
+        "list_trip_attachments",
+        json!({"trip_id": 901, "limit": 501}),
+    )
+    .await;
+    assert_eq!(error_code(over_limit), "invalid_input");
+    assert_eq!(mock.request_count(), requests_before);
+
+    let missing = call_tool(&client, "list_trip_attachments", json!({"trip_id": 999})).await;
+    assert_eq!(error_code(missing), "not_found");
+
+    client.cancel().await.unwrap();
+    let _ = server_task.await;
 }
 
 #[tokio::test]

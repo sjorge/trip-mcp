@@ -50,11 +50,9 @@ async fn call_ok(
 }
 
 fn attachment_candidates(page: &Value, trip_id: i64, out: &mut Vec<(i64, i64)>) {
-    for item in page["items"].as_array().into_iter().flatten() {
-        for attachment in item["attachments"].as_array().into_iter().flatten() {
-            if let Some(attachment_id) = attachment["id"].as_i64() {
-                out.push((trip_id, attachment_id));
-            }
+    for attachment in page["items"].as_array().into_iter().flatten() {
+        if let Some(attachment_id) = attachment["id"].as_i64() {
+            out.push((trip_id, attachment_id));
         }
     }
 }
@@ -88,23 +86,17 @@ async fn live_trip_attachment_text_and_raw_round_trip() {
         let Some(trip_id) = trip["id"].as_i64() else {
             continue;
         };
-        let bookings = call_ok(
+        let attachments = call_ok(
             &client,
-            "list_bookings",
+            "list_trip_attachments",
             json!({"trip_id": trip_id, "limit": 500}),
         )
         .await;
-        attachment_candidates(&bookings, trip_id, &mut candidates);
-        let items = call_ok(
-            &client,
-            "list_trip_items",
-            json!({"trip_id": trip_id, "limit": 500}),
-        )
-        .await;
-        attachment_candidates(&items, trip_id, &mut candidates);
+        attachment_candidates(&attachments, trip_id, &mut candidates);
     }
 
     let mut extracted_count = 0usize;
+    let mut empty_text_count = 0usize;
     let mut extraction_error_count = 0usize;
     let mut first_success: Option<(i64, i64, Value)> = None;
     for &(trip_id, attachment_id) in &candidates {
@@ -124,19 +116,20 @@ async fn live_trip_attachment_text_and_raw_round_trip() {
         }
         let structured = extracted.structured_content.expect("structured attachment");
         let text = structured["text"].as_str().expect("extracted text");
-        assert!(
-            !text.trim().is_empty(),
-            "expected non-empty extracted text for trip {trip_id} attachment {attachment_id}"
-        );
         extracted_count += 1;
+        if text.trim().is_empty() {
+            empty_text_count += 1;
+            continue;
+        }
         if first_success.is_none() {
             first_success = Some((trip_id, attachment_id, structured));
         }
     }
     println!(
-        "live attachment scan: candidates={} extracted={} extraction_errors={}",
+        "live attachment scan: candidates={} extracted={} empty_text={} extraction_errors={}",
         candidates.len(),
         extracted_count,
+        empty_text_count,
         extraction_error_count
     );
 

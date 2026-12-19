@@ -124,6 +124,8 @@ pub struct TripDetailWire {
     #[serde(default)]
     pub places: Vec<PlaceRefWire>,
     #[serde(default)]
+    pub attachments: Vec<TripAttachmentWire>,
+    #[serde(default)]
     pub collaborators: Vec<TripMemberWire>,
     #[serde(default)]
     pub shared: bool,

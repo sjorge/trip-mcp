@@ -270,6 +270,7 @@ async fn read_only_production_server_keeps_search_and_resolve_read_tools() {
         "list_packing_lists",
         "list_pending_invitations",
         "list_places",
+        "list_trip_attachments",
         "list_trip_items",
         "list_trips",
         "resolve_places",

@@ -98,6 +98,7 @@ a reverse proxy.
 | `get_trip_days` | `trip_id` + at least one of `day_ids`, `name_contains`, `date_from/to`, `day_id_min/max`; `include_media` default false; paging 3/25 | Matching days with full item/booking detail; item places are `{id,name}` references; media is omitted unless explicitly requested. |
 | `list_bookings` | `trip_id`; `day_ids`, `types`, `text_contains`, `ids`, range, paging | Cross-day booking summaries with day ID and compact attachment metadata. |
 | `list_trip_items` | `trip_id`; `day_ids`, `text_contains`, `statuses`, `place_id`, `paid_by`, `ids`, range, paging | Cross-day item summaries with day reference and compact place ref. |
+| `list_trip_attachments` | `trip_id`; `filename_contains`, `ids`, paging | Page of compact trip attachment metadata (`id,filename,file_size`). |
 | `get_trip_attachment` | `trip_id`, `attachment_id`; `extract_text` default true; `include_raw` default false | Attachment metadata plus extracted PDF `text` and/or opt-in base64 `raw_base64`. Read-only; extraction failure returns `pdf_text_extraction_failed` unless `include_raw=true`, which includes `raw_base64` and `text_extraction_error`. |
 | `get_trip_balance` | `trip_id` | `{available:true, entries:[{user,balance,paid}]}` or `{available:false, reason:"not available for this trip", entries:[]}`. |
 | `get_trip_share` | `trip_id` | `{shared,url,is_full_access}`; the only default read that reveals a share URL. |
@@ -127,12 +128,14 @@ Invalid ranges (`min > max`) and out-of-range limits are validation errors,
 never silent truncation. Media on trip days and GPX on places are intentionally
 omitted unless the explicit opt-in flag is set.
 
-`get_trip_attachment` uses the existing TRIP attachment download route and does
-not modify TRIP. Text extraction is client-side, defaults to on, and validates
-the `%PDF` header before parsing. It supports standard Latin PDFs plus
-predefined CJK CMaps such as `90ms-RKSJ-H` (Shift-JIS/CP932) and
-Adobe-Japan1 CID mappings. `include_raw=true` returns base64 and can produce a
-large response, so it is opt-in.
+`list_trip_attachments` discovers attachment IDs and metadata from the trip
+detail payload without scanning bookings or items. `get_trip_attachment` then
+uses the existing TRIP attachment download route and does not modify TRIP. Text
+extraction is client-side, defaults to on, and validates the `%PDF` header
+before parsing. It supports standard Latin PDFs plus predefined CJK CMaps such
+as `90ms-RKSJ-H` (Shift-JIS/CP932) and Adobe-Japan1 CID mappings.
+`include_raw=true` returns base64 and can produce a large response, so it is
+opt-in.
 
 ## Write tools
 
