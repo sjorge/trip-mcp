@@ -27,7 +27,9 @@ All notable changes to `trip-mcp` are documented here.
   `get_trip_days` explains selector requirements, the 25-day limit, and chunk/
   offset paging without huge `limit` values or all-days `day_id` ranges, and
   `list_bookings` notes to call once per trip or once with `day_ids` rather
-  than looping per day with only `trip_id`.
+  than looping per day with only `trip_id`, and attachment hints advise reading
+  only attachments whose content is actually needed (booking metadata already
+  carries attachment IDs).
 
 ## [1.1.1] - 2026-12-19
 

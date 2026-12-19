@@ -318,7 +318,7 @@ pub fn register_read_tools(router: ToolRouter<TripMcpServer>) -> ToolRouter<Trip
         router,
         ToolSpec::read(
             "get_trip_attachment",
-            "Read-only: retrieve an existing trip attachment (for example a booking or item PDF) identified by attachment_id from list_trip_attachments or booking/item metadata, with no TRIP changes. Extracts PDF text client-side by default (extract_text=true); set extract_text=false to skip parsing. Raw bytes are returned as base64 only when include_raw=true; include_raw is opt-in because it can produce a large response.",
+            "Read-only: retrieve an existing trip attachment (for example a booking or item PDF) identified by attachment_id from booking/item attachment metadata or list_trip_attachments, with no TRIP changes. Use only when the attachment content itself is needed. Extracts PDF text client-side by default (extract_text=true); set extract_text=false to skip parsing. Raw bytes are returned as base64 only when include_raw=true; include_raw is opt-in because it can produce a large response.",
         ),
         get_trip_attachment_handler,
     )
