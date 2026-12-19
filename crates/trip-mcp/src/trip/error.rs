@@ -3,7 +3,7 @@ use std::fmt;
 use serde::{Deserialize, Serialize};
 use thiserror::Error;
 
-/// One FastAPI validation detail entry. The raw `input` field is deliberately
+/// One `FastAPI` validation detail entry. The raw `input` field is deliberately
 /// not stored so sensitive request values can never leak into error messages.
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
 pub struct ValidationIssue {
@@ -45,8 +45,9 @@ pub enum ApiErrorDetail {
 impl fmt::Display for ApiErrorDetail {
     fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
         match self {
-            ApiErrorDetail::Message(message) => f.write_str(message),
-            ApiErrorDetail::Other(message) => f.write_str(message),
+            ApiErrorDetail::Message(message) | ApiErrorDetail::Other(message) => {
+                f.write_str(message)
+            }
             ApiErrorDetail::Validation(issues) => {
                 let joined = issues
                     .iter()
@@ -90,6 +91,7 @@ pub enum TripError {
 }
 
 impl TripError {
+    #[allow(clippy::needless_pass_by_value)]
     pub fn from_reqwest(err: reqwest::Error) -> Self {
         if err.is_timeout() {
             TripError::Timeout
@@ -155,7 +157,7 @@ impl TripError {
     }
 }
 
-/// Extract FastAPI `detail` whether it is a string or validation list.
+/// Extract `FastAPI` `detail` whether it is a string or validation list.
 pub fn parse_api_error_detail(body: &str) -> ApiErrorDetail {
     let Ok(value) = serde_json::from_str::<serde_json::Value>(body) else {
         return ApiErrorDetail::Other("unexpected error response".to_string());
@@ -184,7 +186,7 @@ pub fn parse_api_error_detail(body: &str) -> ApiErrorDetail {
                         .and_then(|v| v.as_array())
                         .cloned()
                         .unwrap_or_default();
-                    ValidationIssue { kind, msg, loc }
+                    ValidationIssue { kind, loc, msg }
                 })
                 .collect();
             if issues.is_empty() {

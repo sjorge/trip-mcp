@@ -33,9 +33,9 @@ fn trip_config(api_url: &str) -> Config {
 
 async fn start_mock_trip() -> MockServer {
     let trip_list_fixture: Value =
-        serde_json::from_str(include_str!("../test/fixtures/trip_list.json")).unwrap();
+        serde_json::from_str(include_str!("fixtures/trip_list.json")).unwrap();
     let trip_detail_fixture: Value =
-        serde_json::from_str(include_str!("../test/fixtures/trip_detail.json")).unwrap();
+        serde_json::from_str(include_str!("fixtures/trip_detail.json")).unwrap();
     MockServer::start(move |req, _| match req.path.as_str() {
         "/api/trips" => MockReply::json(200, trip_list_fixture.clone()),
         "/api/trips/101" => MockReply::json(200, trip_detail_fixture.clone()),
@@ -82,7 +82,7 @@ async fn http_transport_token_rejection_path_override_sessions_and_real_client()
         }
     });
 
-    // Path override: default /mcp is not served.
+    // path override: default /mcp is not served.
     let wrong_path = http
         .post(format!("http://{addr}/mcp"))
         .bearer_auth("mcp-secret")
@@ -94,7 +94,7 @@ async fn http_transport_token_rejection_path_override_sessions_and_real_client()
         .unwrap();
     assert_eq!(wrong_path.status().as_u16(), 404);
 
-    // Token rejection: missing and wrong bearer tokens are both 401.
+    // token rejection: missing and wrong bearer tokens are both 401.
     let no_token = http
         .post(format!("http://{addr}/custom-mcp"))
         .header("content-type", "application/json")
@@ -123,7 +123,7 @@ async fn http_transport_token_rejection_path_override_sessions_and_real_client()
         .unwrap();
     assert_eq!(bad_token.status().as_u16(), 401);
 
-    // Correct token initializes a session with streaming response headers.
+    // correct token initializes a session with streaming response headers.
     let ok = http
         .post(format!("http://{addr}/custom-mcp"))
         .bearer_auth("mcp-secret")
@@ -152,7 +152,7 @@ async fn http_transport_token_rejection_path_override_sessions_and_real_client()
     let body = ok.text().await.unwrap();
     assert!(body.contains("trip-mcp"), "body: {body}");
 
-    // Real MCP Streamable HTTP client with bearer auth.
+    // real MCP Streamable HTTP client with bearer auth.
     let client_wrong_transport = StreamableHttpClientTransport::from_config(
         StreamableHttpClientTransportConfig::with_uri(format!("http://{addr}/custom-mcp"))
             .auth_header("wrong-secret"),

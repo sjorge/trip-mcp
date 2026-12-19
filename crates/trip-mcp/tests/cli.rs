@@ -108,7 +108,7 @@ fn env_configuration_is_accepted_and_cli_wins() {
         ])
         .output()
         .expect("run trip-mcp");
-    // Non-loopback bind without an MCP token fails after config resolution/logging.
+    // non-loopback bind without an MCP token fails after config resolution/logging.
     assert_eq!(out.status.code(), Some(2));
     let stderr = String::from_utf8_lossy(&out.stderr);
     assert!(stderr.contains("http://cli.invalid:2222"), "{stderr}");

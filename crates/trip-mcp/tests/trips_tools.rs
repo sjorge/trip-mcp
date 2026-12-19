@@ -43,9 +43,9 @@ async fn connect_client(
 #[tokio::test]
 async fn list_and_get_trip_vertical_slice_over_mcp_with_mock_trip_api() {
     let trip_list_fixture: Value =
-        serde_json::from_str(include_str!("../test/fixtures/trip_list.json")).unwrap();
+        serde_json::from_str(include_str!("fixtures/trip_list.json")).unwrap();
     let trip_detail_fixture: Value =
-        serde_json::from_str(include_str!("../test/fixtures/trip_detail.json")).unwrap();
+        serde_json::from_str(include_str!("fixtures/trip_detail.json")).unwrap();
     let trips_list_response = trip_list_fixture.clone();
     let trip_detail_response = trip_detail_fixture.clone();
     let mock = MockServer::start(move |req, _| match req.path.as_str() {
@@ -135,7 +135,7 @@ async fn list_and_get_trip_vertical_slice_over_mcp_with_mock_trip_api() {
     assert!(!listed_text.contains("Synthetic trip notes"));
     assert!(!listed_text.contains("Synthetic day notes"));
 
-    // Archived trips are included by default; paging after sorting puts
+    // archived trips are included by default; paging after sorting puts
     // non-archived trips before archived ones.
     let archived_page = client
         .call_tool(

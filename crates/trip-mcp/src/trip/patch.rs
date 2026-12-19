@@ -69,7 +69,7 @@ impl<'de, T: Deserialize<'de>> Deserialize<'de> for Patch<T> {
     where
         D: Deserializer<'de>,
     {
-        // Absent keys are handled by `#[serde(default)]`; when present, JSON null
+        // absent keys are handled by `#[serde(default)]`; when present, JSON null
         // becomes `Null` and any other value becomes `Value`.
         Option::<T>::deserialize(deserializer).map(|value| match value {
             Some(value) => Patch::Value(value),
@@ -84,8 +84,8 @@ impl<T: Serialize> Serialize for Patch<T> {
         S: Serializer,
     {
         match self {
-            // Callers should pair this with `skip_serializing_if = "Patch::is_absent"`.
-            // If serialized standalone, an absent patch is represented as null.
+            // callers should pair this with `skip_serializing_if = "Patch::is_absent"`.
+            // if serialized standalone, an absent patch is represented as null.
             Patch::Absent | Patch::Null => serializer.serialize_none(),
             Patch::Value(value) => value.serialize(serializer),
         }
@@ -98,7 +98,7 @@ impl<T: JsonSchema> JsonSchema for Patch<T> {
     }
 
     fn json_schema(generator: &mut SchemaGenerator) -> Schema {
-        // Optional/nullable field: value or explicit null.
+        // optional/nullable field: value or explicit null.
         Option::<T>::json_schema(generator)
     }
 }

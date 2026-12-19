@@ -179,7 +179,7 @@ async fn default_mode_registers_reads_and_writes_with_annotation_conventions() {
         .unwrap();
     assert_eq!(delete_result.is_error, Some(false));
 
-    // Reusable rejected-update structured error style.
+    // reusable rejected-update structured error style.
     let rejected = client
         .call_tool(
             CallToolRequestParams::new("test_write").with_arguments(args(json!({"reject": true}))),
@@ -194,7 +194,7 @@ async fn default_mode_registers_reads_and_writes_with_annotation_conventions() {
         .unwrap()
         .contains("contradictory update options"));
 
-    // Reusable backend-failure structured error style.
+    // reusable backend-failure structured error style.
     let backend_failed = client
         .call_tool(
             CallToolRequestParams::new("test_write")

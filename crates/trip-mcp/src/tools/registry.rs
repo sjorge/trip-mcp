@@ -105,6 +105,7 @@ impl ToolError {
 
 /// Tool definition metadata and annotation convention.
 #[derive(Debug, Clone)]
+#[allow(clippy::struct_excessive_bools)]
 pub struct ToolSpec {
     pub name: &'static str,
     pub description: String,
@@ -162,11 +163,13 @@ impl ToolSpec {
         }
     }
 
+    #[must_use]
     pub fn with_open_world(mut self, open_world: bool) -> Self {
         self.open_world = open_world;
         self
     }
 
+    #[must_use]
     pub fn with_idempotent(mut self, idempotent: bool) -> Self {
         self.idempotent = idempotent;
         self
@@ -183,6 +186,12 @@ impl ToolSpec {
 
 /// Domain modules use this helper to add a typed async tool route. Inputs are
 /// validated/deserialized from MCP arguments; outputs become structured content.
+///
+/// # Panics
+///
+/// Panics if the static input type does not produce a valid root-object JSON
+/// schema; every registered `Input` is a struct derived with `JsonSchema`, so a
+/// failure is a programming error.
 pub fn register_tool<Input, Output, Handler, Fut>(
     mut router: ToolRouter<TripMcpServer>,
     spec: ToolSpec,
@@ -194,6 +203,8 @@ where
     Handler: Fn(Arc<ToolContext>, Input) -> Fut + Clone + Send + Sync + 'static,
     Fut: Future<Output = Result<Output, ToolError>> + Send + 'static,
 {
+    // NOTE: tool input structs are derived with JsonSchema, so a non-object root
+    // schema is a programming error.
     let schema = schema_for_input::<Input>()
         .unwrap_or_else(|err| panic!("invalid input schema for tool '{}': {err}", spec.name));
     let annotations = spec.annotations();
@@ -357,6 +368,7 @@ pub fn register_placeholder_tool(router: ToolRouter<TripMcpServer>) -> ToolRoute
     )
 }
 
+#[allow(clippy::unused_async_trait_impl)]
 #[rmcp::tool_handler(router = self.tool_router)]
 impl ServerHandler for TripMcpServer {
     fn get_info(&self) -> ServerConfig {

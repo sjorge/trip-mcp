@@ -147,10 +147,9 @@ impl AuthManager {
                     return Ok(Self::bearer_header(&access));
                 }
                 self.refresh_or_login_locked(&mut guard).await?;
-                let access = guard
-                    .access
-                    .as_ref()
-                    .expect("refresh_or_login_locked sets access token");
+                let access = guard.access.as_ref().ok_or_else(|| {
+                    TripError::Auth("login completed without an access token".to_string())
+                })?;
                 Ok(Self::bearer_header(access))
             }
         }
@@ -173,10 +172,9 @@ impl AuthManager {
             }
         }
         self.refresh_or_login_locked(&mut guard).await?;
-        let access = guard
-            .access
-            .as_ref()
-            .expect("refresh_or_login_locked sets access token");
+        let access = guard.access.as_ref().ok_or_else(|| {
+            TripError::Auth("login completed without an access token".to_string())
+        })?;
         Ok(Self::bearer_header(access))
     }
 
@@ -193,18 +191,14 @@ impl AuthManager {
         let old_refresh = state.refresh_token.clone();
 
         if let Some(refresh_token) = old_refresh {
-            match self.call_refresh(refresh_token.expose_secret()).await {
-                Ok(access_token) => {
-                    let generation = old_generation + 1;
-                    state.generation = generation;
-                    state.access = Some(CachedAccess::new(access_token, generation));
-                    return Ok(());
-                }
-                Err(_) => {
-                    // Fall through to full login. A failed refresh must not leave
-                    // the client stuck with an unusable cached session.
-                }
+            if let Ok(access_token) = self.call_refresh(refresh_token.expose_secret()).await {
+                let generation = old_generation + 1;
+                state.generation = generation;
+                state.access = Some(CachedAccess::new(access_token, generation));
+                return Ok(());
             }
+            // NOTE: fall through to full login. A failed refresh must not leave
+            // the client stuck with an unusable cached session.
         }
 
         let (access_token, refresh_token) = self.call_login().await?;

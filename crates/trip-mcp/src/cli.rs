@@ -57,35 +57,35 @@ pub struct HttpArgs {
 
 #[derive(Debug, Clone, Args)]
 pub struct CommonArgs {
-    /// TRIP base URL, e.g. http://127.0.0.1:8080 (env: TRIP_API_URL).
+    /// `TRIP` base URL, e.g. `http://127.0.0.1:8080` (env: `TRIP_API_URL`).
     #[arg(long, value_name = "URL")]
     pub api_url: Option<String>,
 
-    /// TRIP API token (env: TRIP_API_TOKEN).
+    /// `TRIP` API token (env: `TRIP_API_TOKEN`).
     #[arg(long, value_name = "TOKEN")]
     pub api_token: Option<String>,
 
-    /// Read the TRIP API token from a file (trailing newline stripped).
+    /// Read the `TRIP` API token from a file (trailing newline stripped).
     #[arg(long, value_name = "PATH")]
     pub api_token_file: Option<PathBuf>,
 
-    /// TRIP username for password login (env: TRIP_USERNAME).
+    /// `TRIP` username for password login (env: `TRIP_USERNAME`).
     #[arg(long, value_name = "USERNAME")]
     pub username: Option<String>,
 
-    /// TRIP password for login (env: TRIP_PASSWORD).
+    /// `TRIP` password for login (env: `TRIP_PASSWORD`).
     #[arg(long, value_name = "PASSWORD")]
     pub password: Option<String>,
 
-    /// Read the TRIP password from a file (trailing newline stripped).
+    /// Read the `TRIP` password from a file (trailing newline stripped).
     #[arg(long, value_name = "PATH")]
     pub password_file: Option<PathBuf>,
 
-    /// Register only read-only tools; write tools disappear from tools/list.
+    /// Register only read-only tools; write tools disappear from `tools/list`.
     #[arg(long)]
     pub read_only: bool,
 
-    /// Log filter (env: RUST_LOG; default: trip_mcp=info,warn).
+    /// Log filter (env: `RUST_LOG`; default: `trip_mcp=info,warn`).
     #[arg(long, value_name = "FILTER")]
     pub log_level: Option<String>,
 }

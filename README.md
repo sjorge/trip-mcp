@@ -160,12 +160,15 @@ builds and smoke-tests the release binary on Linux, macOS, and Windows.
 ## Development and testing
 
 ```bash
-cargo fmt --check
-cargo clippy --all-targets -- -D warnings
-cargo test --locked
+cargo fmt --all --check
+cargo clippy --workspace -- -D warnings
+cargo test --workspace
 cargo build --release --locked
 ```
 
+The code follows [STYLEGUIDE.md](STYLEGUIDE.md).
+
+- Source layout: workspace with the `trip-mcp` crate in `crates/trip-mcp`.
 - Local disposable TRIP test instance and live suite:
   [docs/testing.md](docs/testing.md). One command from a clean disposable
   instance: `scripts/instance.sh live-suite`.

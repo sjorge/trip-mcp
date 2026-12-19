@@ -14,7 +14,7 @@ fn args(value: Value) -> serde_json::Map<String, Value> {
 }
 
 fn fixture(name: &str) -> Value {
-    let path = format!("{}/test/fixtures/{name}", env!("CARGO_MANIFEST_DIR"));
+    let path = format!("{}/tests/fixtures/{name}", env!("CARGO_MANIFEST_DIR"));
     serde_json::from_str(&std::fs::read_to_string(path).expect("fixture file")).unwrap()
 }
 
@@ -120,7 +120,7 @@ async fn context_budget_and_summary_quality_invariants() {
         "context budget (fixture): get_trip {mcp_trip}/{raw_trip}={trip_ratio:.3}; get_trip_days {mcp_days}/{raw_trip}={days_ratio:.3}; list_places {mcp_places}/{raw_places}={places_ratio:.3}; list_packing_lists {mcp_packing_meta}/{raw_packing}={packing_meta_ratio:.3}; get_packing_list {mcp_packing_entries}/{raw_packing}={packing_entries_ratio:.3}; list_checklists {mcp_checklist_meta}/{raw_checklist}={checklist_meta_ratio:.3}; get_checklist {mcp_checklist_entries}/{raw_checklist}={checklist_entries_ratio:.3}"
     );
 
-    // Documented CI-safe thresholds.
+    // documented CI-safe thresholds.
     assert!(
         trip_ratio <= 0.70,
         "get_trip ratio too high: {trip_ratio:.3}"
@@ -150,7 +150,7 @@ async fn context_budget_and_summary_quality_invariants() {
         "get_checklist ratio too high: {checklist_entries_ratio:.3}"
     );
 
-    // Structural compactness for get_trip.
+    // structural compactness for get_trip.
     let trip_text = trip.to_string();
     for forbidden in [
         "Synthetic museum visit",
@@ -194,7 +194,7 @@ async fn context_budget_and_summary_quality_invariants() {
         ]
     );
 
-    // Summary-quality regression assertions: notes, day labels/notes, and place
+    // summary-quality regression assertions: notes, day labels/notes, and place
     // names are all present and counts match the raw trip.
     assert_eq!(trip["notes"], trip_detail["notes"]);
     assert_eq!(trip["days"][0]["label"], trip_detail["days"][0]["label"]);
@@ -212,7 +212,7 @@ async fn context_budget_and_summary_quality_invariants() {
         trip_detail["places"].as_array().unwrap().len()
     );
 
-    // Targeted reads include detail but stay bounded by selectors/paging.
+    // targeted reads include detail but stay bounded by selectors/paging.
     assert!(days["items"][0]["items"][0]["text"]
         .as_str()
         .unwrap()

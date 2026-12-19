@@ -11,7 +11,7 @@ pub async fn serve(server: TripMcpServer) -> Result<(), Box<dyn Error + Send + S
     let transport = rmcp::transport::stdio();
     let running = match server.serve(transport).await {
         Ok(running) => running,
-        // A process launched without an MCP client (e.g. stdin closed) exits cleanly.
+        // a process launched without an MCP client (e.g. stdin closed) exits cleanly.
         Err(ServerInitializeError::ConnectionClosed(_)) => return Ok(()),
         Err(err) => return Err(Box::new(err)),
     };

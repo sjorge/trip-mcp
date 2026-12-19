@@ -134,4 +134,4 @@ cd /tmp/workspace/trip-instance/upstream/backend
   `P0-2 scratch <uuid>` / future run-prefixed scratch resources and clean them up.
 - `scripts/check_backend.py` prints only version/counts/booleans, never names,
   notes, addresses, tokens, or share URLs.
-- `test/fixtures/` may contain only synthetic or sanitised data.
+- `crates/trip-mcp/tests/fixtures/` may contain only synthetic or sanitised data.

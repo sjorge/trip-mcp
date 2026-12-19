@@ -79,7 +79,7 @@ fn error_code(result: rmcp::model::CallToolResult) -> String {
 }
 
 fn fixture(name: &str) -> Value {
-    let path = format!("{}/test/fixtures/{name}", env!("CARGO_MANIFEST_DIR"));
+    let path = format!("{}/tests/fixtures/{name}", env!("CARGO_MANIFEST_DIR"));
     serde_json::from_str(&std::fs::read_to_string(path).expect("fixture file")).unwrap()
 }
 
@@ -509,7 +509,7 @@ async fn trip_day_item_booking_writes_with_exact_mock_bodies() {
         .await,
     );
 
-    // Booking writes: hidden label is preserved on update; trip_id verifies membership.
+    // booking writes: hidden label is preserved on update; trip_id verifies membership.
     let before = mock.request_count();
     let booking = structured(
         call(
@@ -1002,7 +1002,7 @@ async fn packing_checklist_and_social_writes_keep_default_named_stores_independe
     })
     .await;
 
-    // Named packing list create/rename/delete.
+    // named packing list create/rename/delete.
     let before = mock.request_count();
     let meta = structured(
         call(
@@ -1038,7 +1038,7 @@ async fn packing_checklist_and_social_writes_keep_default_named_stores_independe
         .await,
     );
 
-    // Default vs named packing entry routes stay independent.
+    // default vs named packing entry routes stay independent.
     let before = mock.request_count();
     let entry = structured(
         call(
@@ -1139,7 +1139,7 @@ async fn packing_checklist_and_social_writes_keep_default_named_stores_independe
         .await,
     );
 
-    // Checklist default/named routes.
+    // checklist default/named routes.
     let meta = structured(
         call(
             &client,
@@ -1258,7 +1258,7 @@ async fn packing_checklist_and_social_writes_keep_default_named_stores_independe
         .await,
     );
 
-    // Social writes.
+    // social writes.
     let before = mock.request_count();
     let share = structured(
         call(
@@ -1318,7 +1318,7 @@ async fn packing_checklist_and_social_writes_keep_default_named_stores_independe
     assert!(requests[0].body.is_empty());
     assert!(requests[1].body.is_empty());
 
-    // Destructive/non-destructive write annotations on production tool surface.
+    // destructive/non-destructive write annotations on production tool surface.
     let tools = client.list_tools(None).await.unwrap().tools;
     let by_name: std::collections::HashMap<&str, &rmcp::model::Tool> = tools
         .iter()

@@ -190,7 +190,7 @@ Checklist body quirks:
 
 ## 4. Fixtures
 
-All fixtures under `test/fixtures/` are synthetic and sanitised: usernames
+All fixtures under `crates/trip-mcp/tests/fixtures/` are synthetic and sanitised: usernames
 `owner`/`friend`/`pending-user`, example domains only, synthetic IDs/text, no
 production notes, addresses, share tokens, or production image URLs (category
 defaults use the generic `/favicon.png`).

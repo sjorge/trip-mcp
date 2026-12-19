@@ -325,7 +325,7 @@ mod tests {
     #[test]
     fn pending_invitations_sort_page_and_project_compactly() {
         let fixture: serde_json::Value =
-            serde_json::from_str(include_str!("../../test/fixtures/social.json")).unwrap();
+            serde_json::from_str(include_str!("../../tests/fixtures/social.json")).unwrap();
         let invitations: Vec<InvitationWire> =
             serde_json::from_value(fixture["pending_invitations"].clone()).unwrap();
         let input = ListPendingInvitationsInput {

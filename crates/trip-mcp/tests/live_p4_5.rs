@@ -110,7 +110,7 @@ async fn live_complete_trip_lifecycle_with_archived_permission_and_pr329_checks(
     let (owner, owner_task) = connect(&owner_config).await;
     let (friend, friend_task) = connect(&friend_config).await;
 
-    // Read-only mode against the live instance: only reads registered and
+    // read-only mode against the live instance: only reads registered and
     // direct write calls are unknown tools, while read tools still work.
     let readonly_config = Config {
         read_only: true,
@@ -189,7 +189,7 @@ async fn live_complete_trip_lifecycle_with_archived_permission_and_pr329_checks(
     .await;
     assert_eq!(place_a["links"][0]["title"], json!("PR329 Place Update"));
 
-    // Duplicate by feeding resolved titled links from output back into create.
+    // duplicate by feeding resolved titled links from output back into create.
     let place_a_dup = call(
         &owner,
         "create_place",
@@ -308,7 +308,7 @@ async fn live_complete_trip_lifecycle_with_archived_permission_and_pr329_checks(
     assert_eq!(item["day_id"], json!(day2_id));
     assert_eq!(item["links"][0]["title"], json!("PR329 Item Update"));
 
-    // Duplicate item with resolved titled links output from update.
+    // duplicate item with resolved titled links output from update.
     let item_dup = call(
         &owner,
         "create_item",
@@ -362,7 +362,7 @@ async fn live_complete_trip_lifecycle_with_archived_permission_and_pr329_checks(
     )
     .await;
 
-    // Packing/checklists (default + named) remain for cascade cleanup by trip.
+    // packing/checklists (default + named) remain for cascade cleanup by trip.
     let packing_meta = call(
         &owner,
         "create_packing_list",
@@ -438,7 +438,7 @@ async fn live_complete_trip_lifecycle_with_archived_permission_and_pr329_checks(
     assert_eq!(friend_trip["id"], json!(trip_id));
     assert!(!friend_trip.to_string().contains(&share_url));
 
-    // Permission failures remain real tool errors.
+    // permission failures remain real tool errors.
     expect_error_code(
         &friend,
         "update_place",

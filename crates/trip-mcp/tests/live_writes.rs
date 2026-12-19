@@ -534,7 +534,7 @@ async fn live_scratch_write_lifecycle_place_links_lists_and_collaboration() {
     assert_eq!(unshared["shared"], json!(false));
     assert_eq!(unshared["url"], Value::Null);
 
-    // Decline flow on a separate scratch trip.
+    // decline flow on a separate scratch trip.
     let trip2 = call(
         &owner,
         "create_trip",

@@ -39,7 +39,7 @@ impl BaseUrl {
         {
             let mut path = url
                 .path_segments_mut()
-                .map_err(|_| TripError::Url("base URL cannot have a path".to_string()))?;
+                .map_err(|()| TripError::Url("base URL cannot have a path".to_string()))?;
             path.pop_if_empty();
             for segment in segments {
                 path.push(segment);
@@ -156,7 +156,7 @@ impl TripClient {
             .await
             .map_err(TripError::from_reqwest)?;
 
-        // Only a 401 on an authenticated login session triggers one single-flight
+        // only a 401 on an authenticated login session triggers one single-flight
         // refresh/re-login and replay. API-token 401s are returned as-is and no
         // mutation is ever retried on timeout/5xx.
         let response = if response.status().as_u16() == 401 {

@@ -67,7 +67,7 @@ fn structured(result: rmcp::model::CallToolResult) -> Value {
 }
 
 fn fixture(name: &str) -> Value {
-    let path = format!("{}/test/fixtures/{name}", env!("CARGO_MANIFEST_DIR"));
+    let path = format!("{}/tests/fixtures/{name}", env!("CARGO_MANIFEST_DIR"));
     serde_json::from_str(&std::fs::read_to_string(path).expect("fixture file")).unwrap()
 }
 
@@ -579,7 +579,7 @@ async fn categories_balance_share_invitations_over_mcp_with_mock_api() {
     assert_eq!(share_missing["url"], Value::Null);
     assert_eq!(share_missing["is_full_access"], Value::Null);
 
-    // Failed requests remain distinguishable from explicit unavailable/not-shared results.
+    // failed requests remain distinguishable from explicit unavailable/not-shared results.
     let balance_failed = call(&client, "get_trip_balance", json!({"trip_id": 103})).await;
     assert_eq!(balance_failed.is_error, Some(true));
     assert_eq!(

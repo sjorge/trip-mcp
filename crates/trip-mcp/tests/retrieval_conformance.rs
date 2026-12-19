@@ -295,7 +295,7 @@ fn scenario_trip_detail() -> Value {
 }
 
 fn fixture(name: &str) -> Value {
-    let path = format!("{}/test/fixtures/{name}", env!("CARGO_MANIFEST_DIR"));
+    let path = format!("{}/tests/fixtures/{name}", env!("CARGO_MANIFEST_DIR"));
     serde_json::from_str(&std::fs::read_to_string(path).expect("fixture file")).unwrap()
 }
 
@@ -446,7 +446,7 @@ async fn all_read_tools_have_valid_schemas_annotations_and_snapshot() {
         );
     }
 
-    // Required/selector fields exposed in schemas.
+    // required/selector fields exposed in schemas.
     let by_name: std::collections::HashMap<&str, &rmcp::model::Tool> = tools
         .iter()
         .map(|tool| (tool.name.as_ref(), tool))
@@ -509,7 +509,7 @@ async fn all_read_tools_have_valid_schemas_annotations_and_snapshot() {
 async fn scenario_1_to_4_from_product_contract_are_satisfied() {
     let (client, server_task, _mock) = connect_conformance_mock().await;
 
-    // Scenario 1: Japan summary from list_trips + get_trip only.
+    // scenario 1: Japan summary from list_trips + get_trip only.
     let japan = structured(
         call(
             &client,
@@ -566,7 +566,7 @@ async fn scenario_1_to_4_from_product_contract_are_satisfied() {
         mcp_trip_bytes as f64 / raw_trip_bytes as f64
     );
 
-    // Scenario 2: Osaka days by name and by IDs return the same day detail.
+    // scenario 2: Osaka days by name and by IDs return the same day detail.
     let osaka_by_name = structured(
         call(
             &client,
@@ -611,7 +611,7 @@ async fn scenario_1_to_4_from_product_contract_are_satisfied() {
         .collect();
     assert_eq!(item_place_keys, BTreeSet::from(["id", "name"]));
 
-    // Scenario 3: place depth for selected IDs, GPX optional.
+    // scenario 3: place depth for selected IDs, GPX optional.
     let place_ids: Vec<i64> = trip["places"]
         .as_array()
         .unwrap()
@@ -649,7 +649,7 @@ async fn scenario_1_to_4_from_product_contract_are_satisfied() {
         .unwrap()
         .contains("synthetic-osaka"));
 
-    // Scenario 4: global places include an unlinked place; trip-scoped cannot.
+    // scenario 4: global places include an unlinked place; trip-scoped cannot.
     let global_places = structured(call(&client, "list_places", json!({})).await);
     assert_eq!(global_places["total"], json!(3));
     let global_ids: BTreeSet<i64> = global_places["items"]
@@ -712,7 +712,7 @@ async fn cross_domain_collection_envelopes_filters_and_limits() {
         assert!(value["has_more"].is_boolean(), "{tool} has_more not bool");
     }
 
-    // Filtering before paging on list_trips.
+    // filtering before paging on list_trips.
     let page = structured(
         call(
             &client,
@@ -725,7 +725,7 @@ async fn cross_domain_collection_envelopes_filters_and_limits() {
     assert_eq!(page["items"].as_array().unwrap().len(), 1);
     assert_eq!(page["has_more"], json!(true));
 
-    // Invalid ranges/limits are validation errors across domains and never
+    // invalid ranges/limits are validation errors across domains and never
     // reach the backend.
     let requests_before = mock.request_count();
     let invalid_calls = [
@@ -859,7 +859,7 @@ async fn default_outputs_exclude_detail_while_targeted_tools_include_it() {
     assert!(!checklist_meta_text.contains("Synthetic passport check"));
     assert!(!checklist_meta_text.contains("\"checked\""));
 
-    // Targeted tools do include the detail.
+    // targeted tools do include the detail.
     let days = structured(
         call(
             &client,
@@ -889,14 +889,14 @@ async fn default_outputs_exclude_detail_while_targeted_tools_include_it() {
     let checklist = structured(call(&client, "get_checklist", json!({"trip_id": 901})).await);
     assert!(checklist.to_string().contains("Synthetic passport check"));
 
-    // Provider lookups are clearly no-save and do not expose share URL.
+    // provider lookups are clearly no-save and do not expose share URL.
     let search = structured(call(&client, "search_places", json!({"query": "synthetic"})).await);
     assert_eq!(search["saved"], json!(false));
     let resolve =
         structured(call(&client, "resolve_places", json!({"queries": ["synthetic"]})).await);
     assert_eq!(resolve["saved"], json!(false));
 
-    // Share URL is exposed only by get_trip_share.
+    // share URL is exposed only by get_trip_share.
     let share = structured(call(&client, "get_trip_share", json!({"trip_id": 901})).await);
     assert_eq!(share["shared"], json!(true));
     assert_eq!(share["url"], json!("/s/t/synthetic-secret-token"));

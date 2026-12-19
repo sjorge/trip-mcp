@@ -218,7 +218,7 @@ cmd_live_suite() {
     set +a
     cd "$REPO_ROOT"
     echo "running live suite (PR #329, read-only mode, full lifecycle, context budgets, size report)"
-    cargo test --locked --test context_budgets --test write_conformance --test live_p2_1 --test live_writes --test live_p4_5 --test response_size_report -- --nocapture
+    cargo test --workspace --locked --test context_budgets --test write_conformance --test live_p2_1 --test live_writes --test live_p4_5 --test response_size_report -- --nocapture
   )
   echo "live suite complete: scratch cleanup verified by live tests"
 }

@@ -237,7 +237,7 @@ mod tests {
     use super::*;
 
     fn fixture_categories() -> Vec<CategoryWire> {
-        serde_json::from_str(include_str!("../../test/fixtures/categories.json")).unwrap()
+        serde_json::from_str(include_str!("../../tests/fixtures/categories.json")).unwrap()
     }
 
     fn input() -> ListCategoriesInput {

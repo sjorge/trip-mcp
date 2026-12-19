@@ -162,7 +162,7 @@ fn error_code(result: rmcp::model::CallToolResult) -> String {
 }
 
 fn fixture(name: &str) -> Value {
-    let path = format!("{}/test/fixtures/{name}", env!("CARGO_MANIFEST_DIR"));
+    let path = format!("{}/tests/fixtures/{name}", env!("CARGO_MANIFEST_DIR"));
     serde_json::from_str(&std::fs::read_to_string(path).expect("fixture file")).unwrap()
 }
 
@@ -187,7 +187,7 @@ fn collect_strings(value: &Value, out: &mut Vec<String>) {
 async fn full_and_read_only_tool_surfaces_annotations_and_no_quirk_leaks() {
     let mock = MockServer::start(|_, _| MockReply::json(200, json!([]))).await;
 
-    // Default mode: all 17 read + 36 write tools.
+    // default mode: all 17 read + 36 write tools.
     let server = TripMcpServer::from_config(&config(&mock.base_url(), false)).unwrap();
     let (client, task) = connect(server).await;
     let tools = client.list_tools(None).await.unwrap().tools;
@@ -243,7 +243,7 @@ async fn full_and_read_only_tool_surfaces_annotations_and_no_quirk_leaks() {
             "{}",
             tool.name
         );
-        // Property names must not leak backend-only fields/abbreviations.
+        // property names must not leak backend-only fields/abbreviations.
         let property_names: Vec<String> = tool
             .input_schema
             .get("properties")
@@ -268,7 +268,7 @@ async fn full_and_read_only_tool_surfaces_annotations_and_no_quirk_leaks() {
                 tool.name
             );
         }
-        // Descriptions/schema text must not expose backend quirks.
+        // descriptions/schema text must not expose backend quirks.
         let mut all_strings: Vec<String> = vec![tool
             .description
             .as_ref()
@@ -304,7 +304,7 @@ async fn full_and_read_only_tool_surfaces_annotations_and_no_quirk_leaks() {
         assert_eq!(annotations.read_only_hint, Some(false), "{name}");
         assert_eq!(annotations.destructive_hint, Some(true), "{name}");
     }
-    // Titled link input schema accepts strings or {url,title} objects.
+    // titled link input schema accepts strings or {url,title} objects.
     let links_schema = by_name["create_item"]
         .input_schema
         .get("properties")
@@ -324,7 +324,7 @@ async fn full_and_read_only_tool_surfaces_annotations_and_no_quirk_leaks() {
     assert!(links_place_schema.contains("url"));
     assert!(links_place_schema.contains("title"));
 
-    // Direct calls to write tools work only as configured; here we just verify
+    // direct calls to write tools work only as configured; here we just verify
     // the server exposes them (backend mock returns []/404 for touched routes).
     assert_eq!(
         by_name["create_trip"].input_schema.get("required"),
@@ -342,7 +342,7 @@ async fn full_and_read_only_tool_surfaces_annotations_and_no_quirk_leaks() {
     client.cancel().await.unwrap();
     let _ = task.await;
 
-    // Read-only mode: exactly 17 read tools, no writes.
+    // read-only mode: exactly 17 read tools, no writes.
     let readonly_server = TripMcpServer::from_config(&config(&mock.base_url(), true)).unwrap();
     let (readonly, readonly_task) = connect(readonly_server).await;
     let readonly_tools = readonly.list_tools(None).await.unwrap().tools;
@@ -373,8 +373,7 @@ async fn full_and_read_only_tool_surfaces_annotations_and_no_quirk_leaks() {
 
 #[tokio::test]
 async fn read_only_stdio_process_hides_writes_and_rejects_direct_calls() {
-    let trip_list: Value =
-        serde_json::from_str(include_str!("../test/fixtures/trip_list.json")).unwrap();
+    let trip_list: Value = serde_json::from_str(include_str!("fixtures/trip_list.json")).unwrap();
     let mock = MockServer::start(move |req, _| match req.path.as_str() {
         "/api/trips" => MockReply::json(200, trip_list.clone()),
         _ => MockReply::text(404, r#"{"detail":"Not found"}"#),
@@ -486,7 +485,7 @@ async fn titled_link_round_trip_negative_and_archived_errors_over_mcp() {
     })
     .await;
 
-    // PR #329 titled-link round trip through MCP payloads: create -> update ->
+    // titled-link round trip (PR #329) through MCP payloads: create -> update ->
     // duplicate by feeding output links back as input.
     let created_place = structured(
         call(
@@ -592,7 +591,7 @@ async fn titled_link_round_trip_negative_and_archived_errors_over_mcp() {
         }
     }
 
-    // Permission/archived/negative failures are real structured tool errors.
+    // permission/archived/negative failures are real structured tool errors.
     let forbidden = call(&client, "delete_place", json!({"place_id": 401})).await;
     assert_eq!(error_code(forbidden), "forbidden");
     let before = mock.request_count();

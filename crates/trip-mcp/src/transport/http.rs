@@ -1,4 +1,5 @@
 use std::net::IpAddr;
+use std::sync::Arc;
 
 use axum::extract::{Request, State};
 use axum::http::{header, HeaderValue, StatusCode};
@@ -110,10 +111,7 @@ fn parse_bind_host(bind: &str) -> Result<BindParts, HttpError> {
 
 fn is_loopback_host(host: &str) -> bool {
     host.eq_ignore_ascii_case("localhost")
-        || host
-            .parse::<IpAddr>()
-            .map(|addr| addr.is_loopback())
-            .unwrap_or(false)
+        || host.parse::<IpAddr>().is_ok_and(|addr| addr.is_loopback())
 }
 
 /// Validate HTTP bind policy: non-loopback binds require either a bearer token
@@ -193,9 +191,8 @@ async fn require_bearer(State(state): State<AuthState>, request: Request, next: 
 
 /// Build the axum router serving MCP Streamable HTTP at the configured path.
 pub fn build_router(server: TripMcpServer, http: &HttpSettings) -> Router {
-    let bind_host = parse_bind_host(&http.bind)
-        .map(|parts| parts.host)
-        .unwrap_or_else(|_| "127.0.0.1".to_string());
+    let bind_host =
+        parse_bind_host(&http.bind).map_or_else(|_| "127.0.0.1".to_string(), |parts| parts.host);
     let mut allowed_hosts = vec![
         "localhost".to_string(),
         "127.0.0.1".to_string(),
@@ -206,11 +203,7 @@ pub fn build_router(server: TripMcpServer, http: &HttpSettings) -> Router {
     }
     let server_config = StreamableHttpServerConfig::default().with_allowed_hosts(allowed_hosts);
     let service: StreamableHttpService<TripMcpServer, LocalSessionManager> =
-        StreamableHttpService::new(
-            move || Ok(server.clone()),
-            Default::default(),
-            server_config,
-        );
+        StreamableHttpService::new(move || Ok(server.clone()), Arc::default(), server_config);
     let auth_state = AuthState {
         token: http.mcp_token.clone(),
     };

@@ -143,9 +143,9 @@ async fn in_process_client_can_initialize_list_call_and_receive_structured_error
 #[tokio::test]
 async fn stdio_smoke_test_lists_and_calls_tool_over_child_process() {
     let trip_list_fixture: Value =
-        serde_json::from_str(include_str!("../test/fixtures/trip_list.json")).unwrap();
+        serde_json::from_str(include_str!("fixtures/trip_list.json")).unwrap();
     let trip_detail_fixture: Value =
-        serde_json::from_str(include_str!("../test/fixtures/trip_detail.json")).unwrap();
+        serde_json::from_str(include_str!("fixtures/trip_detail.json")).unwrap();
     let server = MockServer::start(move |req, _| match req.path.as_str() {
         "/api/trips" => MockReply::json(200, trip_list_fixture.clone()),
         "/api/trips/101" => MockReply::json(200, trip_detail_fixture.clone()),
