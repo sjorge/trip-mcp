@@ -1,0 +1,38 @@
+{
+  "default_entries": [
+    {
+      "id": 801,
+      "text": "Synthetic rain jacket",
+      "qt": 1,
+      "category": "clothes",
+      "packed": false
+    },
+    {
+      "id": 802,
+      "text": "Synthetic charger",
+      "qt": 2,
+      "category": "tech",
+      "packed": true
+    }
+  ],
+  "named_lists": [
+    {
+      "id": 811,
+      "name": "Synthetic Cabin List",
+      "items": [
+        {
+          "id": 821,
+          "text": "Synthetic flashlight",
+          "qt": 1,
+          "category": "other",
+          "packed": false
+        }
+      ]
+    },
+    {
+      "id": 812,
+      "name": "Synthetic Daypack List",
+      "items": []
+    }
+  ]
+}

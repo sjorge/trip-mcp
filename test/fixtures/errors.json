@@ -1,0 +1,32 @@
+{
+  "string_detail": {
+    "detail": "Not found"
+  },
+  "bad_request": {
+    "detail": "Bad request"
+  },
+  "conflict": {
+    "detail": "The resource already exists"
+  },
+  "validation_list": {
+    "detail": [
+      {
+        "type": "string_type",
+        "loc": ["body", "links", 0],
+        "msg": "Input should be a valid string",
+        "input": {
+          "url": "https://example.invalid/link",
+          "title": "Example Title"
+        }
+      }
+    ]
+  },
+  "totp_pending": {
+    "pending_code": "synthetic-pending-code",
+    "username": "owner"
+  },
+  "auth_tokens": {
+    "access_token": "synthetic-access-token",
+    "refresh_token": "synthetic-refresh-token"
+  }
+}

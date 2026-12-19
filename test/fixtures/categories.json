@@ -1,0 +1,16 @@
+[
+  {
+    "id": 501,
+    "name": "Synthetic Culture",
+    "color": "#112233",
+    "image": "/favicon.png",
+    "image_id": null
+  },
+  {
+    "id": 502,
+    "name": "Synthetic Food",
+    "color": "#000000",
+    "image": "/favicon.png",
+    "image_id": null
+  }
+]

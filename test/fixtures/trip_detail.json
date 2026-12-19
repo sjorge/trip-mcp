@@ -1,0 +1,155 @@
+{
+  "id": 101,
+  "name": "Synthetic Spring Trip",
+  "archived": false,
+  "currency": "EUR",
+  "notes": "Synthetic trip notes for fixture tests.",
+  "archival_review": null,
+  "image": null,
+  "image_id": null,
+  "days": [
+    {
+      "id": 201,
+      "label": "Day 1 - Arrival",
+      "dt": "2026-04-01",
+      "notes": "Synthetic day notes.",
+      "items": [
+        {
+          "id": 301,
+          "time": "09:30",
+          "text": "Synthetic museum visit",
+          "comment": "Synthetic item comment",
+          "lat": 35.0,
+          "lng": 135.0,
+          "price": 12.5,
+          "status": "booked",
+          "gpx": null,
+          "links": [
+            {
+              "url": "https://example.invalid/tickets",
+              "title": "Example Tickets"
+            }
+          ],
+          "place": {
+            "id": 401,
+            "user": "owner",
+            "name": "Synthetic Museum",
+            "lat": 35.0,
+            "lng": 135.0,
+            "place": "Example City",
+            "category": {
+              "id": 501,
+              "name": "Synthetic Culture",
+              "color": "#112233",
+              "image": "/favicon.png",
+              "image_id": null
+            },
+            "allowdog": false,
+            "description": "Synthetic place description that get_trip must not leak.",
+            "price": 10.0,
+            "duration": 90,
+            "visited": true,
+            "image": null,
+            "image_id": null,
+            "favorite": true,
+            "gpx": "1",
+            "restroom": true,
+            "links": ["https://example.invalid/place-info"],
+            "trip_count": 1
+          },
+          "day_id": 201,
+          "image": null,
+          "image_id": null,
+          "images": [],
+          "paid_by": "owner",
+          "attachments": []
+        }
+      ],
+      "bookings": [
+        {
+          "id": 601,
+          "type": "hotel",
+          "label": "Synthetic Hotel Booking",
+          "reference": "CONF-EXAMPLE-001",
+          "notes": "Synthetic booking notes",
+          "day_id": 201,
+          "attachments": [
+            {
+              "id": 701,
+              "filename": "example-confirmation.pdf",
+              "file_size": 1234,
+              "stored_filename": "example-stored.pdf",
+              "uploaded_by": "owner"
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "places": [
+    {
+      "id": 401,
+      "user": "owner",
+      "name": "Synthetic Museum",
+      "lat": 35.0,
+      "lng": 135.0,
+      "place": "Example City",
+      "category": {
+        "id": 501,
+        "name": "Synthetic Culture",
+        "color": "#112233",
+        "image": "/favicon.png",
+        "image_id": null
+      },
+      "allowdog": false,
+      "description": "Synthetic place description that get_trip must not leak.",
+      "price": 10.0,
+      "duration": 90,
+      "visited": true,
+      "image": null,
+      "image_id": null,
+      "favorite": true,
+      "gpx": "1",
+      "restroom": true,
+      "links": ["https://example.invalid/place-info"],
+      "trip_count": 1
+    },
+    {
+      "id": 402,
+      "user": "owner",
+      "name": "Synthetic Park",
+      "lat": 35.1,
+      "lng": 135.1,
+      "place": "Example City",
+      "category": {
+        "id": 501,
+        "name": "Synthetic Culture",
+        "color": "#112233",
+        "image": "/favicon.png",
+        "image_id": null
+      },
+      "allowdog": true,
+      "description": null,
+      "price": null,
+      "duration": null,
+      "visited": false,
+      "image": null,
+      "image_id": null,
+      "favorite": false,
+      "gpx": null,
+      "restroom": null,
+      "links": null,
+      "trip_count": 1
+    }
+  ],
+  "collaborators": [
+    {
+      "user": "owner",
+      "invited_by": null,
+      "invited_at": null,
+      "joined_at": null
+    }
+  ],
+  "shared": false,
+  "attachments": []
+}

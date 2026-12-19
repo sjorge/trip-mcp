@@ -1,0 +1,22 @@
+# Rust build output
+/target/
+
+# Local secrets and credentials
+.env
+.env.*
+credentials.env
+*.token
+*.pem
+*.key
+
+# Local TRIP instance data / backups (never commit)
+storage/
+*.sqlite
+*.sqlite-*
+*.sqlite3
+*.zip
+trip-instance/
+
+# Logs and OS noise
+*.log
+.DS_Store

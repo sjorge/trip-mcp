@@ -1,0 +1,95 @@
+{
+  "list": [
+    {
+      "id": 401,
+      "user": "owner",
+      "name": "Synthetic Museum",
+      "lat": 35.0,
+      "lng": 135.0,
+      "place": "Example City",
+      "category": {
+        "id": 501,
+        "name": "Synthetic Culture",
+        "color": "#112233",
+        "image": "/favicon.png",
+        "image_id": null
+      },
+      "allowdog": false,
+      "description": "Synthetic place description.",
+      "price": 10.0,
+      "duration": 90,
+      "visited": true,
+      "image": null,
+      "image_id": null,
+      "favorite": true,
+      "gpx": "1",
+      "restroom": true,
+      "links": [
+        {
+          "url": "https://example.invalid/place-info",
+          "title": "Example Place Info"
+        }
+      ],
+      "trip_count": 1
+    },
+    {
+      "id": 403,
+      "user": "owner",
+      "name": "Synthetic Cafe",
+      "lat": 35.2,
+      "lng": 135.2,
+      "place": "Example City",
+      "category": {
+        "id": 502,
+        "name": "Synthetic Food",
+        "color": "#445566",
+        "image": "/favicon.png",
+        "image_id": null
+      },
+      "allowdog": null,
+      "description": null,
+      "price": 5.0,
+      "duration": null,
+      "visited": false,
+      "image": null,
+      "image_id": null,
+      "favorite": false,
+      "gpx": null,
+      "restroom": null,
+      "links": ["https://example.invalid/cafe"],
+      "trip_count": 0
+    }
+  ],
+  "detail_with_gpx": {
+    "id": 401,
+    "user": "owner",
+    "name": "Synthetic Museum",
+    "lat": 35.0,
+    "lng": 135.0,
+    "place": "Example City",
+    "category": {
+      "id": 501,
+      "name": "Synthetic Culture",
+      "color": "#112233",
+      "image": "/favicon.png",
+      "image_id": null
+    },
+    "allowdog": false,
+    "description": "Synthetic place description.",
+    "price": 10.0,
+    "duration": 90,
+    "visited": true,
+    "image": null,
+    "image_id": null,
+    "favorite": true,
+    "gpx": "<gpx version=\"1.1\"><trk><name>synthetic</name></trk></gpx>",
+    "restroom": true,
+    "links": [
+      {
+        "url": "https://example.invalid/place-info",
+        "title": "Example Place Info"
+      }
+    ],
+    "trip_count": 1
+  }
+}

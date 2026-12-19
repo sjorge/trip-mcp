@@ -1,0 +1,34 @@
+{
+  "search": [
+    {
+      "name": "Synthetic Search Result",
+      "place": "Example City",
+      "category": "museum",
+      "lat": 35.0,
+      "lng": 135.0,
+      "price": null,
+      "allowdog": null,
+      "description": "Synthetic provider description",
+      "types": ["museum", "tourist_attraction"],
+      "image": null,
+      "restroom": null,
+      "links": ["https://example.invalid/provider-place"]
+    }
+  ],
+  "resolve": [
+    {
+      "name": "Synthetic Resolved Result",
+      "place": "Example City",
+      "category": "cafe",
+      "lat": 35.2,
+      "lng": 135.2,
+      "price": null,
+      "allowdog": null,
+      "description": "Synthetic resolved description",
+      "types": ["cafe"],
+      "image": null,
+      "restroom": null,
+      "links": []
+    }
+  ]
+}

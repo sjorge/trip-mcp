@@ -1,0 +1,88 @@
+Upstream fix for TRIP issue #323, adapted from PR #329:
+  https://github.com/itskovacs/trip/pull/329
+  https://github.com/itskovacs/trip/issues/323
+  Contributor branch head: 11c356893c24695db5272725faa5ba1de5d8b785
+  Pinned upstream baseline: 856b1edfe81a735fce4b544c2e16a6518cebf164 (TRIP 1.50.1)
+Attribution: itskovacs/trip contributors (PR #329).
+Rebased onto the pinned baseline; preserves the baseline's existing `httpx2` import.
+Local adaptation: update routes call model_dump(exclude_unset=True), which turns
+nested LinkItem models into dicts before resolve_links(); accept dict entries too.
+
+Allow {url, title} link objects in PlaceBase and TripItemBase and teach
+resolve_links() to preserve supplied/cached titles and deduplicate fetch URLs.
+
+diff --git a/backend/trip/models/models.py b/backend/trip/models/models.py
+index c6336ce..0f740d8 100644
+--- a/backend/trip/models/models.py
++++ b/backend/trip/models/models.py
+@@ -535,7 +535,7 @@ class PlaceBase(SQLModel):
+     visited: bool | None = None
+     gpx: str | None = None
+     restroom: bool | None = None
+-    links: list[str] | None = None
++    links: list[str | LinkItem] | None = None
+ 
+ 
+ class Place(PlaceBase, table=True):
+@@ -859,7 +859,7 @@ class TripItemBase(SQLModel):
+     lng: float | None = None
+     status: TripItemStatusEnum | None = None
+     gpx: str | None = None
+-    links: list[str] | None = None
++    links: list[str | LinkItem] | None = None
+ 
+     @field_validator("time", mode="before")
+     def pad_mm_if_needed(cls, value: str | None) -> str | None:
+diff --git a/backend/trip/utils/link_titles.py b/backend/trip/utils/link_titles.py
+index 7e8d537..e849d30 100644
+--- a/backend/trip/utils/link_titles.py
++++ b/backend/trip/utils/link_titles.py
+@@ -8,6 +8,8 @@ from urllib.parse import urlparse
+ 
+ import httpx2 as httpx
+ 
++from ..models.models import LinkItem
++
+ logger = logging.getLogger(__name__)
+ 
+ _TITLE_RE = re.compile(r"<title[^>]*>(.*?)</title>", re.IGNORECASE | re.DOTALL)
+@@ -88,24 +90,36 @@ async def fetch_link_title(url: str) -> str | None:
+ 
+ 
+ async def resolve_links(
+-    old_links: list | None, new_links: list[str] | None, fetch: bool
++    old_links: list | None, new_links: list[str | LinkItem] | None, fetch: bool
+ ) -> list[str | dict] | None:
+     if not new_links:
+         return new_links
+ 
++    entries: list[tuple[str, str | None]] = []
++    for link in new_links:
++        if isinstance(link, str):
++            entries.append((link, None))
++        elif isinstance(link, dict):
++            entries.append((link.get("url"), link.get("title")))
++        else:
++            entries.append((link.url, link.title))
++
+     cached_titles: dict[str, str] = {}
+     for entry in old_links or []:
+         if isinstance(entry, dict) and entry.get("url") and entry.get("title"):
+             cached_titles[entry["url"]] = entry["title"]
++    for url, title in entries:
++        if title:
++            cached_titles[url] = title
+ 
+-    to_fetch = list(dict.fromkeys(url for url in new_links if url not in cached_titles)) if fetch else []
++    to_fetch = list(dict.fromkeys(url for url, _ in entries if url not in cached_titles)) if fetch else []
+     fetched: dict[str, str | None] = {}
+     if to_fetch:
+         results = await asyncio.gather(*(fetch_link_title(url) for url in to_fetch))
+         fetched = dict(zip(to_fetch, results))
+ 
+     resolved: list[str | dict] = []
+-    for url in new_links:
++    for url, _ in entries:
+         title = cached_titles.get(url) or fetched.get(url)
+         resolved.append({"url": url, "title": title} if title else url)
+     return resolved

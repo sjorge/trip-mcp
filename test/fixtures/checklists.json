@@ -1,0 +1,35 @@
+{
+  "default_entries": [
+    {
+      "id": 831,
+      "text": "Synthetic passport check",
+      "checked": true,
+      "notify_dt": null
+    },
+    {
+      "id": 832,
+      "text": "Synthetic insurance reminder",
+      "checked": false,
+      "notify_dt": "2026-03-30T09:00:00"
+    }
+  ],
+  "named_lists": [
+    {
+      "id": 841,
+      "name": "Synthetic Before Leaving",
+      "items": [
+        {
+          "id": 851,
+          "text": "Synthetic water plants",
+          "checked": false,
+          "notify_dt": "2026-03-31T18:30:00"
+        }
+      ]
+    },
+    {
+      "id": 842,
+      "name": "Synthetic Packing Checks",
+      "items": []
+    }
+  ]
+}

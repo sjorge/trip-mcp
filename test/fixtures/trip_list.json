@@ -1,0 +1,46 @@
+[
+  {
+    "id": 101,
+    "name": "Synthetic Spring Trip",
+    "archived": false,
+    "currency": "EUR",
+    "notes": null,
+    "archival_review": null,
+    "image": null,
+    "image_id": null,
+    "days": 2,
+    "collaborators": [
+      {
+        "user": "owner",
+        "invited_by": null,
+        "invited_at": null,
+        "joined_at": null
+      }
+    ]
+  },
+  {
+    "id": 102,
+    "name": "Synthetic Archived Trip",
+    "archived": true,
+    "currency": "USD",
+    "notes": null,
+    "archival_review": "Reviewed",
+    "image": null,
+    "image_id": null,
+    "days": 1,
+    "collaborators": [
+      {
+        "user": "owner",
+        "invited_by": null,
+        "invited_at": null,
+        "joined_at": null
+      },
+      {
+        "user": "friend",
+        "invited_by": "owner",
+        "invited_at": "2026-01-02T10:00:00",
+        "joined_at": "2026-01-02T11:00:00"
+      }
+    ]
+  }
+]

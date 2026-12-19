@@ -1,0 +1,56 @@
+{
+  "share_details": {
+    "url": "/s/t/synthetic-share-token",
+    "is_full_access": false
+  },
+  "share_full_access": {
+    "url": "/s/t/synthetic-share-tokenful",
+    "is_full_access": true
+  },
+  "balance": {
+    "owner": {
+      "balance": 6.25,
+      "paid": 18.75
+    },
+    "friend": {
+      "balance": -6.25,
+      "paid": 6.25
+    }
+  },
+  "members": [
+    {
+      "user": "owner",
+      "invited_by": null,
+      "invited_at": null,
+      "joined_at": null
+    },
+    {
+      "user": "friend",
+      "invited_by": "owner",
+      "invited_at": "2026-01-02T10:00:00",
+      "joined_at": "2026-01-02T11:00:00"
+    },
+    {
+      "user": "pending-user",
+      "invited_by": "owner",
+      "invited_at": "2026-01-03T12:00:00",
+      "joined_at": null
+    }
+  ],
+  "pending_invitations": [
+    {
+      "id": 102,
+      "name": "Synthetic Shared Trip",
+      "archived": false,
+      "currency": "EUR",
+      "notes": null,
+      "archival_review": null,
+      "image": null,
+      "image_id": null,
+      "days": 1,
+      "collaborators": [],
+      "invited_by": "owner",
+      "invited_at": "2026-01-03T12:00:00"
+    }
+  ]
+}

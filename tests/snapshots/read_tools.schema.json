@@ -1,0 +1,981 @@
+[
+  {
+    "annotations": {
+      "destructiveHint": false,
+      "idempotentHint": true,
+      "openWorldHint": false,
+      "readOnlyHint": true
+    },
+    "description": "Read entries from one checklist: omit list_id for the built-in default checklist, or supply list_id for a named checklist. Supports text/unchecked filters and bounded paging.",
+    "inputSchema": {
+      "$schema": "https://json-schema.org/draft/2020-12/schema",
+      "additionalProperties": false,
+      "properties": {
+        "limit": {
+          "default": null,
+          "description": "Page size (default 20, maximum 100)",
+          "format": "uint",
+          "minimum": 0,
+          "type": [
+            "integer",
+            "null"
+          ]
+        },
+        "list_id": {
+          "default": null,
+          "description": "Named checklist ID; omit for the built-in default checklist",
+          "format": "int64",
+          "type": [
+            "integer",
+            "null"
+          ]
+        },
+        "offset": {
+          "default": null,
+          "description": "Paging offset (default 0)",
+          "format": "uint",
+          "minimum": 0,
+          "type": [
+            "integer",
+            "null"
+          ]
+        },
+        "only_unchecked": {
+          "default": false,
+          "description": "Only return unchecked entries (default false)",
+          "type": "boolean"
+        },
+        "text_contains": {
+          "default": null,
+          "description": "Case-insensitive substring match on entry text",
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "trip_id": {
+          "format": "int64",
+          "type": "integer"
+        }
+      },
+      "required": [
+        "trip_id"
+      ],
+      "type": "object"
+    },
+    "name": "get_checklist"
+  },
+  {
+    "annotations": {
+      "destructiveHint": false,
+      "idempotentHint": true,
+      "openWorldHint": false,
+      "readOnlyHint": true
+    },
+    "description": "Read entries from one packing list: omit list_id for the built-in default list, or supply list_id for a named list. Supports text/unpacked filters and bounded paging.",
+    "inputSchema": {
+      "$schema": "https://json-schema.org/draft/2020-12/schema",
+      "additionalProperties": false,
+      "properties": {
+        "limit": {
+          "default": null,
+          "description": "Page size (default 20, maximum 100)",
+          "format": "uint",
+          "minimum": 0,
+          "type": [
+            "integer",
+            "null"
+          ]
+        },
+        "list_id": {
+          "default": null,
+          "description": "Named packing list ID; omit for the built-in default list",
+          "format": "int64",
+          "type": [
+            "integer",
+            "null"
+          ]
+        },
+        "offset": {
+          "default": null,
+          "description": "Paging offset (default 0)",
+          "format": "uint",
+          "minimum": 0,
+          "type": [
+            "integer",
+            "null"
+          ]
+        },
+        "only_unpacked": {
+          "default": false,
+          "description": "Only return unpacked entries (default false)",
+          "type": "boolean"
+        },
+        "text_contains": {
+          "default": null,
+          "description": "Case-insensitive substring match on entry text",
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "trip_id": {
+          "format": "int64",
+          "type": "integer"
+        }
+      },
+      "required": [
+        "trip_id"
+      ],
+      "type": "object"
+    },
+    "name": "get_packing_list"
+  },
+  {
+    "annotations": {
+      "destructiveHint": false,
+      "idempotentHint": true,
+      "openWorldHint": false,
+      "readOnlyHint": true
+    },
+    "description": "Fetch full details for specific place IDs (batch maximum 50). Raw GPX is omitted unless include_gpx=true.",
+    "inputSchema": {
+      "$schema": "https://json-schema.org/draft/2020-12/schema",
+      "additionalProperties": false,
+      "properties": {
+        "include_gpx": {
+          "default": false,
+          "description": "Include raw GPX data (default false)",
+          "type": "boolean"
+        },
+        "place_ids": {
+          "description": "Place IDs to fetch (maximum 50)",
+          "items": {
+            "format": "int64",
+            "type": "integer"
+          },
+          "type": "array"
+        }
+      },
+      "required": [
+        "place_ids"
+      ],
+      "type": "object"
+    },
+    "name": "get_places"
+  },
+  {
+    "annotations": {
+      "destructiveHint": false,
+      "idempotentHint": true,
+      "openWorldHint": false,
+      "readOnlyHint": true
+    },
+    "description": "Get a trip overview: notes, currency, archival fields, collaborators, shared flag, linked places as {id,name}, and day summaries with item/booking counts. Does not include itinerary items, booking details, place descriptions, packing/checklists, or share URLs.",
+    "inputSchema": {
+      "$schema": "https://json-schema.org/draft/2020-12/schema",
+      "additionalProperties": false,
+      "properties": {
+        "trip_id": {
+          "description": "Trip ID",
+          "format": "int64",
+          "type": "integer"
+        }
+      },
+      "required": [
+        "trip_id"
+      ],
+      "type": "object"
+    },
+    "name": "get_trip"
+  },
+  {
+    "annotations": {
+      "destructiveHint": false,
+      "idempotentHint": true,
+      "openWorldHint": false,
+      "readOnlyHint": true
+    },
+    "description": "Get trip balance entries per member. If balance is unavailable for this trip, reports available=false explicitly instead of an ambiguous empty success.",
+    "inputSchema": {
+      "$schema": "https://json-schema.org/draft/2020-12/schema",
+      "additionalProperties": false,
+      "properties": {
+        "trip_id": {
+          "format": "int64",
+          "type": "integer"
+        }
+      },
+      "required": [
+        "trip_id"
+      ],
+      "type": "object"
+    },
+    "name": "get_trip_balance"
+  },
+  {
+    "annotations": {
+      "destructiveHint": false,
+      "idempotentHint": true,
+      "openWorldHint": false,
+      "readOnlyHint": true
+    },
+    "description": "Get full detail for matching days of a trip: day notes plus its itinerary items and bookings. Requires at least one selector (day_ids, name_contains, date_from/date_to, or day_id_min/day_id_max). Item places are compact {id,name} references; item media (image/images/gpx) is omitted unless include_media=true.",
+    "inputSchema": {
+      "$schema": "https://json-schema.org/draft/2020-12/schema",
+      "additionalProperties": false,
+      "properties": {
+        "date_from": {
+          "default": null,
+          "description": "Inclusive start date (YYYY-MM-DD)",
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "date_to": {
+          "default": null,
+          "description": "Inclusive end date (YYYY-MM-DD)",
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "day_id_max": {
+          "default": null,
+          "description": "Inclusive maximum day ID",
+          "format": "int64",
+          "type": [
+            "integer",
+            "null"
+          ]
+        },
+        "day_id_min": {
+          "default": null,
+          "description": "Inclusive minimum day ID",
+          "format": "int64",
+          "type": [
+            "integer",
+            "null"
+          ]
+        },
+        "day_ids": {
+          "default": null,
+          "description": "Exact day IDs to return",
+          "items": {
+            "format": "int64",
+            "type": "integer"
+          },
+          "type": [
+            "array",
+            "null"
+          ]
+        },
+        "include_media": {
+          "default": false,
+          "description": "Include item media fields (image, images, gpx); default false",
+          "type": "boolean"
+        },
+        "limit": {
+          "default": null,
+          "description": "Page size (default 3, maximum 10)",
+          "format": "uint",
+          "minimum": 0,
+          "type": [
+            "integer",
+            "null"
+          ]
+        },
+        "name_contains": {
+          "default": null,
+          "description": "Case-insensitive substring match on day label",
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "offset": {
+          "default": null,
+          "description": "Paging offset (default 0)",
+          "format": "uint",
+          "minimum": 0,
+          "type": [
+            "integer",
+            "null"
+          ]
+        },
+        "trip_id": {
+          "format": "int64",
+          "type": "integer"
+        }
+      },
+      "required": [
+        "trip_id"
+      ],
+      "type": "object"
+    },
+    "name": "get_trip_days"
+  },
+  {
+    "annotations": {
+      "destructiveHint": false,
+      "idempotentHint": true,
+      "openWorldHint": false,
+      "readOnlyHint": true
+    },
+    "description": "Get trip share state and share URL when shared. This is the only default tool that reveals a share URL.",
+    "inputSchema": {
+      "$schema": "https://json-schema.org/draft/2020-12/schema",
+      "additionalProperties": false,
+      "properties": {
+        "trip_id": {
+          "format": "int64",
+          "type": "integer"
+        }
+      },
+      "required": [
+        "trip_id"
+      ],
+      "type": "object"
+    },
+    "name": "get_trip_share"
+  },
+  {
+    "annotations": {
+      "destructiveHint": false,
+      "idempotentHint": true,
+      "openWorldHint": false,
+      "readOnlyHint": true
+    },
+    "description": "List bookings for one trip across its days with day reference and compact attachment metadata. Supports day, type, text, ID/range filters and bounded paging.",
+    "inputSchema": {
+      "$schema": "https://json-schema.org/draft/2020-12/schema",
+      "additionalProperties": false,
+      "properties": {
+        "day_ids": {
+          "default": null,
+          "description": "Day IDs to include",
+          "items": {
+            "format": "int64",
+            "type": "integer"
+          },
+          "type": [
+            "array",
+            "null"
+          ]
+        },
+        "id_max": {
+          "default": null,
+          "description": "Inclusive maximum booking ID",
+          "format": "int64",
+          "type": [
+            "integer",
+            "null"
+          ]
+        },
+        "id_min": {
+          "default": null,
+          "description": "Inclusive minimum booking ID",
+          "format": "int64",
+          "type": [
+            "integer",
+            "null"
+          ]
+        },
+        "ids": {
+          "default": null,
+          "description": "Exact booking IDs to include",
+          "items": {
+            "format": "int64",
+            "type": "integer"
+          },
+          "type": [
+            "array",
+            "null"
+          ]
+        },
+        "limit": {
+          "default": null,
+          "description": "Page size (default 20, maximum 100)",
+          "format": "uint",
+          "minimum": 0,
+          "type": [
+            "integer",
+            "null"
+          ]
+        },
+        "offset": {
+          "default": null,
+          "description": "Paging offset (default 0)",
+          "format": "uint",
+          "minimum": 0,
+          "type": [
+            "integer",
+            "null"
+          ]
+        },
+        "text_contains": {
+          "default": null,
+          "description": "Case-insensitive substring match on label, reference, or notes",
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "trip_id": {
+          "format": "int64",
+          "type": "integer"
+        },
+        "types": {
+          "default": null,
+          "description": "Booking types to include (flight, car, hotel, activity, train, boat, generic)",
+          "items": {
+            "type": "string"
+          },
+          "type": [
+            "array",
+            "null"
+          ]
+        }
+      },
+      "required": [
+        "trip_id"
+      ],
+      "type": "object"
+    },
+    "name": "list_bookings"
+  },
+  {
+    "annotations": {
+      "destructiveHint": false,
+      "idempotentHint": true,
+      "openWorldHint": false,
+      "readOnlyHint": true
+    },
+    "description": "List place categories as compact {id,name,color} summaries with name/ID/range filters and bounded paging.",
+    "inputSchema": {
+      "$schema": "https://json-schema.org/draft/2020-12/schema",
+      "additionalProperties": false,
+      "properties": {
+        "id_max": {
+          "default": null,
+          "description": "Inclusive maximum category ID",
+          "format": "int64",
+          "type": [
+            "integer",
+            "null"
+          ]
+        },
+        "id_min": {
+          "default": null,
+          "description": "Inclusive minimum category ID",
+          "format": "int64",
+          "type": [
+            "integer",
+            "null"
+          ]
+        },
+        "ids": {
+          "default": null,
+          "description": "Exact category IDs to include",
+          "items": {
+            "format": "int64",
+            "type": "integer"
+          },
+          "type": [
+            "array",
+            "null"
+          ]
+        },
+        "limit": {
+          "default": null,
+          "description": "Page size (default 20, maximum 100)",
+          "format": "uint",
+          "minimum": 0,
+          "type": [
+            "integer",
+            "null"
+          ]
+        },
+        "name_contains": {
+          "default": null,
+          "description": "Case-insensitive substring match on category name",
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "offset": {
+          "default": null,
+          "description": "Paging offset (default 0)",
+          "format": "uint",
+          "minimum": 0,
+          "type": [
+            "integer",
+            "null"
+          ]
+        }
+      },
+      "type": "object"
+    },
+    "name": "list_categories"
+  },
+  {
+    "annotations": {
+      "destructiveHint": false,
+      "idempotentHint": true,
+      "openWorldHint": false,
+      "readOnlyHint": true
+    },
+    "description": "List metadata for the built-in default checklist and named checklists without entries.",
+    "inputSchema": {
+      "$schema": "https://json-schema.org/draft/2020-12/schema",
+      "additionalProperties": false,
+      "properties": {
+        "trip_id": {
+          "format": "int64",
+          "type": "integer"
+        }
+      },
+      "required": [
+        "trip_id"
+      ],
+      "type": "object"
+    },
+    "name": "list_checklists"
+  },
+  {
+    "annotations": {
+      "destructiveHint": false,
+      "idempotentHint": true,
+      "openWorldHint": false,
+      "readOnlyHint": true
+    },
+    "description": "List metadata for the built-in default packing list and named packing lists without entries.",
+    "inputSchema": {
+      "$schema": "https://json-schema.org/draft/2020-12/schema",
+      "additionalProperties": false,
+      "properties": {
+        "trip_id": {
+          "format": "int64",
+          "type": "integer"
+        }
+      },
+      "required": [
+        "trip_id"
+      ],
+      "type": "object"
+    },
+    "name": "list_packing_lists"
+  },
+  {
+    "annotations": {
+      "destructiveHint": false,
+      "idempotentHint": true,
+      "openWorldHint": false,
+      "readOnlyHint": true
+    },
+    "description": "List compact pending trip invitations for the current user with bounded paging.",
+    "inputSchema": {
+      "$schema": "https://json-schema.org/draft/2020-12/schema",
+      "additionalProperties": false,
+      "properties": {
+        "limit": {
+          "default": null,
+          "description": "Page size (default 20, maximum 100)",
+          "format": "uint",
+          "minimum": 0,
+          "type": [
+            "integer",
+            "null"
+          ]
+        },
+        "offset": {
+          "default": null,
+          "description": "Paging offset (default 0)",
+          "format": "uint",
+          "minimum": 0,
+          "type": [
+            "integer",
+            "null"
+          ]
+        }
+      },
+      "type": "object"
+    },
+    "name": "list_pending_invitations"
+  },
+  {
+    "annotations": {
+      "destructiveHint": false,
+      "idempotentHint": true,
+      "openWorldHint": false,
+      "readOnlyHint": true
+    },
+    "description": "List place summaries with optional trip scope (trip_id limits to places linked to that trip). Supports name, category, favorite, visited, ID/range filters and bounded paging.",
+    "inputSchema": {
+      "$schema": "https://json-schema.org/draft/2020-12/schema",
+      "additionalProperties": false,
+      "properties": {
+        "category_ids": {
+          "default": null,
+          "description": "Category IDs to include",
+          "items": {
+            "format": "int64",
+            "type": "integer"
+          },
+          "type": [
+            "array",
+            "null"
+          ]
+        },
+        "favorite": {
+          "default": null,
+          "description": "Filter by favorite flag",
+          "type": [
+            "boolean",
+            "null"
+          ]
+        },
+        "id_max": {
+          "default": null,
+          "description": "Inclusive maximum place ID",
+          "format": "int64",
+          "type": [
+            "integer",
+            "null"
+          ]
+        },
+        "id_min": {
+          "default": null,
+          "description": "Inclusive minimum place ID",
+          "format": "int64",
+          "type": [
+            "integer",
+            "null"
+          ]
+        },
+        "ids": {
+          "default": null,
+          "description": "Exact place IDs to include",
+          "items": {
+            "format": "int64",
+            "type": "integer"
+          },
+          "type": [
+            "array",
+            "null"
+          ]
+        },
+        "limit": {
+          "default": null,
+          "description": "Page size (default 20, maximum 100)",
+          "format": "uint",
+          "minimum": 0,
+          "type": [
+            "integer",
+            "null"
+          ]
+        },
+        "name_contains": {
+          "default": null,
+          "description": "Case-insensitive substring match on place name",
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "offset": {
+          "default": null,
+          "description": "Paging offset (default 0)",
+          "format": "uint",
+          "minimum": 0,
+          "type": [
+            "integer",
+            "null"
+          ]
+        },
+        "trip_id": {
+          "default": null,
+          "description": "Optional trip scope: only places linked to this trip",
+          "format": "int64",
+          "type": [
+            "integer",
+            "null"
+          ]
+        },
+        "visited": {
+          "default": null,
+          "description": "Filter by visited flag",
+          "type": [
+            "boolean",
+            "null"
+          ]
+        }
+      },
+      "type": "object"
+    },
+    "name": "list_places"
+  },
+  {
+    "annotations": {
+      "destructiveHint": false,
+      "idempotentHint": true,
+      "openWorldHint": false,
+      "readOnlyHint": true
+    },
+    "description": "List itinerary item summaries for one trip across days with day reference. Place is a compact {id,name} reference, never a nested place payload. Supports day, text, status, place, paid_by, ID/range filters and bounded paging.",
+    "inputSchema": {
+      "$schema": "https://json-schema.org/draft/2020-12/schema",
+      "additionalProperties": false,
+      "properties": {
+        "day_ids": {
+          "default": null,
+          "description": "Day IDs to include",
+          "items": {
+            "format": "int64",
+            "type": "integer"
+          },
+          "type": [
+            "array",
+            "null"
+          ]
+        },
+        "id_max": {
+          "default": null,
+          "description": "Inclusive maximum item ID",
+          "format": "int64",
+          "type": [
+            "integer",
+            "null"
+          ]
+        },
+        "id_min": {
+          "default": null,
+          "description": "Inclusive minimum item ID",
+          "format": "int64",
+          "type": [
+            "integer",
+            "null"
+          ]
+        },
+        "ids": {
+          "default": null,
+          "description": "Exact item IDs to include",
+          "items": {
+            "format": "int64",
+            "type": "integer"
+          },
+          "type": [
+            "array",
+            "null"
+          ]
+        },
+        "limit": {
+          "default": null,
+          "description": "Page size (default 20, maximum 100)",
+          "format": "uint",
+          "minimum": 0,
+          "type": [
+            "integer",
+            "null"
+          ]
+        },
+        "offset": {
+          "default": null,
+          "description": "Paging offset (default 0)",
+          "format": "uint",
+          "minimum": 0,
+          "type": [
+            "integer",
+            "null"
+          ]
+        },
+        "paid_by": {
+          "default": null,
+          "description": "Only items paid by this username",
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "place_id": {
+          "default": null,
+          "description": "Only items linked to this place ID",
+          "format": "int64",
+          "type": [
+            "integer",
+            "null"
+          ]
+        },
+        "statuses": {
+          "default": null,
+          "description": "Statuses to include (pending, booked, constraint, optional)",
+          "items": {
+            "type": "string"
+          },
+          "type": [
+            "array",
+            "null"
+          ]
+        },
+        "text_contains": {
+          "default": null,
+          "description": "Case-insensitive substring match on item text or comment",
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "trip_id": {
+          "format": "int64",
+          "type": "integer"
+        }
+      },
+      "required": [
+        "trip_id"
+      ],
+      "type": "object"
+    },
+    "name": "list_trip_items"
+  },
+  {
+    "annotations": {
+      "destructiveHint": false,
+      "idempotentHint": true,
+      "openWorldHint": false,
+      "readOnlyHint": true
+    },
+    "description": "List TRIP trips as compact summaries (id, name, currency, archived, day_count, collaborator_count) with text/currency/ID/range filters and bounded paging. Archived trips are included by default; set include_archived=false to exclude them.",
+    "inputSchema": {
+      "$schema": "https://json-schema.org/draft/2020-12/schema",
+      "additionalProperties": false,
+      "properties": {
+        "currency": {
+          "default": null,
+          "description": "Currency code to match",
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "id_max": {
+          "default": null,
+          "description": "Inclusive maximum trip ID",
+          "format": "int64",
+          "type": [
+            "integer",
+            "null"
+          ]
+        },
+        "id_min": {
+          "default": null,
+          "description": "Inclusive minimum trip ID",
+          "format": "int64",
+          "type": [
+            "integer",
+            "null"
+          ]
+        },
+        "ids": {
+          "default": null,
+          "description": "Exact trip IDs to include",
+          "items": {
+            "format": "int64",
+            "type": "integer"
+          },
+          "type": [
+            "array",
+            "null"
+          ]
+        },
+        "include_archived": {
+          "default": true,
+          "description": "Include archived trips (default true); set false to exclude archived trips",
+          "type": "boolean"
+        },
+        "limit": {
+          "default": null,
+          "description": "Page size (default 20, maximum 100)",
+          "format": "uint",
+          "minimum": 0,
+          "type": [
+            "integer",
+            "null"
+          ]
+        },
+        "name_contains": {
+          "default": null,
+          "description": "Case-insensitive substring match on trip name",
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "offset": {
+          "default": null,
+          "description": "Paging offset (default 0)",
+          "format": "uint",
+          "minimum": 0,
+          "type": [
+            "integer",
+            "null"
+          ]
+        }
+      },
+      "type": "object"
+    },
+    "name": "list_trips"
+  },
+  {
+    "annotations": {
+      "destructiveHint": false,
+      "idempotentHint": true,
+      "openWorldHint": true,
+      "readOnlyHint": true
+    },
+    "description": "Resolve a batch of text queries to best-match map provider places. Read-only: nothing is saved to TRIP.",
+    "inputSchema": {
+      "$schema": "https://json-schema.org/draft/2020-12/schema",
+      "additionalProperties": false,
+      "properties": {
+        "queries": {
+          "description": "List of text queries to resolve to best provider matches",
+          "items": {
+            "type": "string"
+          },
+          "type": "array"
+        }
+      },
+      "required": [
+        "queries"
+      ],
+      "type": "object"
+    },
+    "name": "resolve_places"
+  },
+  {
+    "annotations": {
+      "destructiveHint": false,
+      "idempotentHint": true,
+      "openWorldHint": true,
+      "readOnlyHint": true
+    },
+    "description": "Search the configured map provider for places. Read-only: nothing is saved to TRIP.",
+    "inputSchema": {
+      "$schema": "https://json-schema.org/draft/2020-12/schema",
+      "additionalProperties": false,
+      "properties": {
+        "query": {
+          "description": "Free-text place search query",
+          "type": "string"
+        }
+      },
+      "required": [
+        "query"
+      ],
+      "type": "object"
+    },
+    "name": "search_places"
+  }
+]

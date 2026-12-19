@@ -1,0 +1,28 @@
+[
+  {
+    "id": 601,
+    "type": "hotel",
+    "label": "Synthetic Hotel Booking",
+    "reference": "CONF-EXAMPLE-001",
+    "notes": "Synthetic booking notes",
+    "day_id": 201,
+    "attachments": [
+      {
+        "id": 701,
+        "filename": "example-confirmation.pdf",
+        "file_size": 1234,
+        "stored_filename": "example-stored.pdf",
+        "uploaded_by": "owner"
+      }
+    ]
+  },
+  {
+    "id": 602,
+    "type": "train",
+    "label": "Synthetic Train Booking",
+    "reference": null,
+    "notes": null,
+    "day_id": 202,
+    "attachments": []
+  }
+]

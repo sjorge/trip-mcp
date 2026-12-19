@@ -1,0 +1,16 @@
+{
+  "mcpServers": {
+    "trip-read-only": {
+      "command": "trip-mcp",
+      "args": [
+        "stdio",
+        "--read-only",
+        "--api-token-file",
+        "/run/secrets/trip-api-token"
+      ],
+      "env": {
+        "TRIP_API_URL": "http://127.0.0.1:8080"
+      }
+    }
+  }
+}
