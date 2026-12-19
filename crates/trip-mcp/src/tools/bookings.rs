@@ -22,7 +22,9 @@ pub struct ListBookingsInput {
     pub trip_id: i64,
 
     #[serde(default)]
-    #[schemars(description = "Day IDs to include")]
+    #[schemars(
+        description = "Filter to these day IDs (pass selected day_ids for a day check; omit only when you need the whole trip)"
+    )]
     pub day_ids: Option<Vec<i64>>,
 
     #[serde(default)]
@@ -227,7 +229,7 @@ pub fn register_read_tools(router: ToolRouter<TripMcpServer>) -> ToolRouter<Trip
         router,
         ToolSpec::read(
             "list_bookings",
-            "List bookings for one trip across its days with compact attachment metadata. Each item always contains a rows array of {id, day_id} references; each rows[].id is a separate raw booking_id used by update_booking/delete_booking, which operate on one row at a time. By default aggregate=true merges booking rows whose type, label, reference, notes and attachments match into one item with multiple rows; set aggregate=false for raw per-day booking rows. Supports day, type, text, ID/range filters and bounded paging. total is the count of returned items after any grouping and filtering before paging; omit filters to discover the trip-wide total, and use limit=0 for count-only totals with no items (use aggregate=false with limit=0 for the raw booking-row count).",
+            "List bookings for one trip across its days with compact attachment metadata. Call once per trip (or once with day_ids for selected days); do not call once per day with only trip_id. Each item always contains a rows array of {id, day_id} references; each rows[].id is a separate raw booking_id used by update_booking/delete_booking, which operate on one row at a time. By default aggregate=true merges booking rows whose type, label, reference, notes and attachments match into one item with multiple rows; set aggregate=false for raw per-day booking rows. Supports day, type, text, ID/range filters and bounded paging. total is the count of returned items after any grouping and filtering before paging; omit filters to discover the trip-wide total, and use limit=0 for count-only totals with no items (use aggregate=false with limit=0 for the raw booking-row count).",
         ),
         list_bookings_handler,
     )

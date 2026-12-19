@@ -387,7 +387,7 @@ impl ServerHandler for TripMcpServer {
                 env!("CARGO_PKG_VERSION"),
             ))
             .with_instructions(
-                "TRIP travel API MCP server. Default responses are compact summaries; use targeted detail tools for depth. list_bookings aggregates repeated booking rows by default; rows[].id values are raw booking_id values for update_booking/delete_booking, which act on one row at a time. Use list_trip_attachments to discover attachment IDs for get_trip_attachment.",
+                "TRIP travel API MCP server. Default responses are compact summaries; use targeted detail tools for depth. Use exact tool names and never request limits above tool maxima (get_trip_days max 25, list tools max 500, get_places max 200 IDs); page with offset while has_more=true. get_trip_days requires trip_id plus a selector: call get_trip first and pass its day IDs (days[].id) in chunks of at most 25 with limit 25; do not pass trip_id alone, do not fetch days one at a time, and do not use day_id_min/day_id_max as an all-days shortcut. Call list_bookings once per trip, or once with day_ids for selected days; do not call it per day with only trip_id. list_bookings aggregates repeated booking rows by default; rows[].id values are raw booking_id values for update_booking/delete_booking, which act on one row at a time. Use list_trip_attachments to discover attachment IDs for get_trip_attachment.",
             )
     }
 }

@@ -23,10 +23,13 @@ use crate::trip::query::{
 #[derive(Debug, Deserialize, JsonSchema)]
 #[serde(deny_unknown_fields)]
 pub struct GetTripDaysInput {
+    #[schemars(description = "Trip ID; combine with at least one selector below")]
     pub trip_id: i64,
 
     #[serde(default)]
-    #[schemars(description = "Exact day IDs to return")]
+    #[schemars(
+        description = "Exact day IDs to return (from get_trip days[].id); pass at most 25 IDs per call with limit 25"
+    )]
     pub day_ids: Option<Vec<i64>>,
 
     #[serde(default)]
@@ -42,11 +45,11 @@ pub struct GetTripDaysInput {
     pub date_to: Option<String>,
 
     #[serde(default)]
-    #[schemars(description = "Inclusive minimum day ID")]
+    #[schemars(description = "Inclusive minimum day ID filter (not a count/paging limit)")]
     pub day_id_min: Option<i64>,
 
     #[serde(default)]
-    #[schemars(description = "Inclusive maximum day ID")]
+    #[schemars(description = "Inclusive maximum day ID filter (not a count/paging limit)")]
     pub day_id_max: Option<i64>,
 
     #[serde(default)]
@@ -227,7 +230,7 @@ fn project_days(
     let has_id_range = input.day_id_min.is_some() || input.day_id_max.is_some();
     if !(has_day_ids || has_name || has_date || has_id_range) {
         return Err(QueryError::InvalidSelector(
-            "requires at least one selector: day_ids, name_contains, date_from/date_to, or day_id_min/day_id_max"
+            "requires at least one selector: pass day_ids (from get_trip days[].id), name_contains, date_from/date_to, or day_id_min/day_id_max alongside trip_id; trip_id alone is invalid"
                 .to_string(),
         ));
     }
@@ -311,7 +314,7 @@ pub fn register_read_tools(router: ToolRouter<TripMcpServer>) -> ToolRouter<Trip
         router,
         ToolSpec::read(
             "get_trip_days",
-            "Get full detail for matching days of a trip: day notes plus its itinerary items and bookings. Requires at least one selector (day_ids, name_contains, date_from/date_to, or day_id_min/day_id_max). Item places are compact {id,name} references; item media (image/images/gpx) is omitted unless include_media=true. total is the count matching applied selectors before paging; use limit=0 for count-only totals with no items.",
+            "Get full detail for matching days of a trip: day notes plus its itinerary items and bookings. Call with trip_id plus at least one selector (day_ids from get_trip.days[].id, name_contains, date_from/date_to, or day_id_min/day_id_max); trip_id alone fails validation. Max limit is 25: pass day_ids in chunks of at most 25 (limit 25 per call) or page date-range results with offset while has_more=true; do not request limit 1000+ or use day_id ranges as an all-days shortcut. Item places are compact {id,name} references; item media (image/images/gpx) is omitted unless include_media=true. total is the count matching applied selectors before paging; use limit=0 for count-only totals with no items.",
         ),
         get_trip_days_handler,
     )

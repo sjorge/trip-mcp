@@ -23,7 +23,11 @@ All notable changes to `trip-mcp` are documented here.
 - Clarified tool descriptions and input hints for small models: raw booking row
   IDs (`rows[].id` / `booking_id`) apply to single-row update/delete calls,
   attachment discovery flows from `list_trip_attachments` to
-  `get_trip_attachment`, and `get_trip` points to the detail tools.
+  `get_trip_attachment`, `get_trip` points to the detail tools, and
+  `get_trip_days` explains selector requirements, the 25-day limit, and chunk/
+  offset paging without huge `limit` values or all-days `day_id` ranges, and
+  `list_bookings` notes to call once per trip or once with `day_ids` rather
+  than looping per day with only `trip_id`.
 
 ## [1.1.1] - 2026-12-19
 
