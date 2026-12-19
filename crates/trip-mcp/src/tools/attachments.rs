@@ -53,12 +53,12 @@ fn extract_pdf_text(bytes: &[u8]) -> Result<String, String> {
     if !bytes.starts_with(b"%PDF") {
         return Err("attachment is not a PDF (missing %PDF header)".to_string());
     }
-    // NOTE: pdf-extract panics on some unsupported encodings/structures in
-    // real-world PDFs; catch those so one attachment cannot abort the server.
+    // NOTE: PDF parsers process untrusted input; catch panics so one
+    // attachment cannot abort the MCP server.
     match catch_unwind(AssertUnwindSafe(|| {
-        pdf_extract::extract_text_from_mem(bytes)
+        mailrs_attachment_extract::extract_pdf_text(bytes)
     })) {
-        Ok(Ok(text)) => Ok(text),
+        Ok(Ok(extracted)) => Ok(extracted.text),
         Ok(Err(err)) => Err(format!("PDF text extraction failed: {err}")),
         Err(payload) => Err(format!(
             "PDF text extraction failed: {}",

@@ -59,9 +59,9 @@ fn attachment_candidates(page: &Value, trip_id: i64, out: &mut Vec<(i64, i64)>) 
     }
 }
 
-/// Opt-in live check: retrieves one real imported-trip attachment through the
-/// MCP tool, asserts raw PDF bytes and extracted text, and prints only IDs and
-/// sizes (never filenames or contents). Skips cleanly without live credentials.
+/// Opt-in live check: scans real imported-trip attachments through the MCP
+/// tool, asserts raw PDF bytes and extracted text, and prints only IDs, counts
+/// and sizes (never filenames or contents). Skips cleanly without credentials.
 #[tokio::test]
 async fn live_trip_attachment_text_and_raw_round_trip() {
     let Some(config) = live_config() else {
@@ -104,6 +104,9 @@ async fn live_trip_attachment_text_and_raw_round_trip() {
         attachment_candidates(&items, trip_id, &mut candidates);
     }
 
+    let mut extracted_count = 0usize;
+    let mut extraction_error_count = 0usize;
+    let mut first_success: Option<(i64, i64, Value)> = None;
     for &(trip_id, attachment_id) in &candidates {
         let extracted = call_result(
             &client,
@@ -114,6 +117,7 @@ async fn live_trip_attachment_text_and_raw_round_trip() {
         if extracted.is_error == Some(true) {
             let error = extracted.structured_content.unwrap_or(Value::Null);
             if error["error"]["code"] == json!("pdf_text_extraction_failed") {
+                extraction_error_count += 1;
                 continue;
             }
             panic!("unexpected attachment error for trip {trip_id} attachment {attachment_id}: {error}");
@@ -124,47 +128,57 @@ async fn live_trip_attachment_text_and_raw_round_trip() {
             !text.trim().is_empty(),
             "expected non-empty extracted text for trip {trip_id} attachment {attachment_id}"
         );
-
-        let raw = call_ok(
-            &client,
-            "get_trip_attachment",
-            json!({
-                "trip_id": trip_id,
-                "attachment_id": attachment_id,
-                "extract_text": false,
-                "include_raw": true
-            }),
-        )
-        .await;
-        assert_eq!(raw["trip_id"], json!(trip_id));
-        assert_eq!(raw["attachment_id"], json!(attachment_id));
-        let encoded = raw["raw_base64"].as_str().expect("raw_base64 string");
-        let bytes = base64::engine::general_purpose::STANDARD
-            .decode(encoded)
-            .expect("valid base64");
-        assert!(
-            bytes.starts_with(b"%PDF"),
-            "expected %PDF bytes for trip {trip_id} attachment {attachment_id}"
-        );
-        assert_eq!(raw["size_bytes"], json!(bytes.len()));
-        assert_eq!(
-            raw["size_bytes"], structured["size_bytes"],
-            "raw and extracted size must match"
-        );
-        assert_eq!(raw["content_type"], structured["content_type"]);
-
-        println!(
-            "live attachment: trip_id={trip_id} attachment_id={attachment_id} bytes={} text_chars={}",
-            bytes.len(),
-            text.len()
-        );
-        client.cancel().await.expect("cancel client");
-        let _ = server_task.await;
-        return;
+        extracted_count += 1;
+        if first_success.is_none() {
+            first_success = Some((trip_id, attachment_id, structured));
+        }
     }
-
-    panic!(
-        "expected at least one PDF attachment with extractable text on the live instance (candidates={})",
-        candidates.len()
+    println!(
+        "live attachment scan: candidates={} extracted={} extraction_errors={}",
+        candidates.len(),
+        extracted_count,
+        extraction_error_count
     );
+
+    let Some((trip_id, attachment_id, structured)) = first_success else {
+        panic!(
+            "expected at least one PDF attachment with extractable text on the live instance (candidates={})",
+            candidates.len()
+        );
+    };
+    let raw = call_ok(
+        &client,
+        "get_trip_attachment",
+        json!({
+            "trip_id": trip_id,
+            "attachment_id": attachment_id,
+            "extract_text": false,
+            "include_raw": true
+        }),
+    )
+    .await;
+    assert_eq!(raw["trip_id"], json!(trip_id));
+    assert_eq!(raw["attachment_id"], json!(attachment_id));
+    let encoded = raw["raw_base64"].as_str().expect("raw_base64 string");
+    let bytes = base64::engine::general_purpose::STANDARD
+        .decode(encoded)
+        .expect("valid base64");
+    assert!(
+        bytes.starts_with(b"%PDF"),
+        "expected %PDF bytes for trip {trip_id} attachment {attachment_id}"
+    );
+    assert_eq!(raw["size_bytes"], json!(bytes.len()));
+    assert_eq!(
+        raw["size_bytes"], structured["size_bytes"],
+        "raw and extracted size must match"
+    );
+    assert_eq!(raw["content_type"], structured["content_type"]);
+    println!(
+        "live attachment raw round-trip: trip_id={trip_id} attachment_id={attachment_id} bytes={} text_chars={}",
+        bytes.len(),
+        structured["text"].as_str().map_or(0, str::len)
+    );
+
+    client.cancel().await.expect("cancel client");
+    let _ = server_task.await;
 }

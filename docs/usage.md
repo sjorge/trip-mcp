@@ -129,8 +129,10 @@ omitted unless the explicit opt-in flag is set.
 
 `get_trip_attachment` uses the existing TRIP attachment download route and does
 not modify TRIP. Text extraction is client-side, defaults to on, and validates
-the `%PDF` header before parsing. `include_raw=true` returns base64 and can
-produce a large response, so it is opt-in.
+the `%PDF` header before parsing. It supports standard Latin PDFs plus
+predefined CJK CMaps such as `90ms-RKSJ-H` (Shift-JIS/CP932) and
+Adobe-Japan1 CID mappings. `include_raw=true` returns base64 and can produce a
+large response, so it is opt-in.
 
 ## Write tools
 

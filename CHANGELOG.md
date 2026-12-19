@@ -2,20 +2,19 @@
 
 All notable changes to `trip-mcp` are documented here.
 
-## [Unreleased]
+## [1.1.1] - 2026-12-19
 
 ### Added
 
 - Added read-only `get_trip_attachment` tool to retrieve existing trip
   attachments through the existing TRIP download endpoint, extracting PDF text
   by default and returning opt-in base64 raw bytes (`include_raw=true`).
-- Added pure-Rust `pdf-extract` (0.12) for client-side PDF text extraction; it
-  was chosen over lower-level `lopdf` because it provides text extraction with
-  no native build dependencies, while raw retrieval remains available when
-  extraction fails.
+- Added pure-Rust `mailrs-attachment-extract` (1.1) for client-side PDF text
+  extraction, including predefined CJK CMap support such as `90ms-RKSJ-H`
+  (Shift-JIS) and Adobe-Japan1 CID mappings; it has no native build
+  dependencies, while raw retrieval remains available when extraction fails.
 - Added synthetic PDF fixtures and mock/live attachment tests, including a
-  regression fixture for PDFs that trigger parser panics on unsupported
-  encodings.
+  regression fixture for `90ms-RKSJ-H` Shift-JIS text extraction.
 - Caught PDF parser panics and converted them to structured extraction errors
   or raw fallback responses; release builds keep unwinding enabled so parser
   panics can be contained.
