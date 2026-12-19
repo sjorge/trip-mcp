@@ -13,7 +13,14 @@ All notable changes to `trip-mcp` are documented here.
   was chosen over lower-level `lopdf` because it provides text extraction with
   no native build dependencies, while raw retrieval remains available when
   extraction fails.
-- Added synthetic PDF fixture and mock/live attachment tests.
+- Added synthetic PDF fixtures and mock/live attachment tests, including a
+  regression fixture for PDFs that trigger parser panics on unsupported
+  encodings.
+- Caught PDF parser panics and converted them to structured extraction errors
+  or raw fallback responses; release builds keep unwinding enabled so parser
+  panics can be contained.
+- Disabled automatic GitHub Actions CI triggers because this repository does
+  not run hosted CI; the workflow is now manual-dispatch only.
 
 ### Changed
 

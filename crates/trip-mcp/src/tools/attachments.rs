@@ -1,3 +1,5 @@
+use std::any::Any;
+use std::panic::{catch_unwind, AssertUnwindSafe};
 use std::sync::Arc;
 
 use base64::Engine;
@@ -51,8 +53,28 @@ fn extract_pdf_text(bytes: &[u8]) -> Result<String, String> {
     if !bytes.starts_with(b"%PDF") {
         return Err("attachment is not a PDF (missing %PDF header)".to_string());
     }
-    pdf_extract::extract_text_from_mem(bytes)
-        .map_err(|err| format!("PDF text extraction failed: {err}"))
+    // NOTE: pdf-extract panics on some unsupported encodings/structures in
+    // real-world PDFs; catch those so one attachment cannot abort the server.
+    match catch_unwind(AssertUnwindSafe(|| {
+        pdf_extract::extract_text_from_mem(bytes)
+    })) {
+        Ok(Ok(text)) => Ok(text),
+        Ok(Err(err)) => Err(format!("PDF text extraction failed: {err}")),
+        Err(payload) => Err(format!(
+            "PDF text extraction failed: {}",
+            panic_payload_message(payload.as_ref())
+        )),
+    }
+}
+
+fn panic_payload_message(payload: &(dyn Any + Send)) -> String {
+    if let Some(message) = payload.downcast_ref::<&str>() {
+        (*message).to_string()
+    } else if let Some(message) = payload.downcast_ref::<String>() {
+        message.clone()
+    } else {
+        "PDF parser panicked".to_string()
+    }
 }
 
 fn filename_from_content_disposition(header: Option<&str>) -> Option<String> {

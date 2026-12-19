@@ -1,8 +1,9 @@
 name: CI
 
+# Automatic CI is disabled because this repository does not run GitHub
+# Actions. The workflow remains available only for explicit manual dispatch.
 on:
-  push:
-  pull_request:
+  workflow_dispatch:
 
 jobs:
   fmt:

@@ -11,6 +11,7 @@ use trip_mcp::config::{Auth, Config, Mode};
 use trip_mcp::tools::registry::TripMcpServer;
 
 const SAMPLE_PDF: &[u8] = include_bytes!("fixtures/sample_attachment.pdf");
+const UNSUPPORTED_ENCODING_PDF: &[u8] = include_bytes!("fixtures/unsupported_encoding.pdf");
 
 fn args(value: Value) -> serde_json::Map<String, Value> {
     value.as_object().expect("object arguments").clone()
@@ -48,6 +49,9 @@ async fn connect_attachment_mock() -> (
             "application/pdf",
             b"%PDF-1.4\ntruncated corrupt data".to_vec(),
         ),
+        "/api/trips/901/attachments/945/download" => {
+            MockReply::bytes(200, "application/pdf", UNSUPPORTED_ENCODING_PDF.to_vec())
+        }
         "/api/trips/901/attachments/403/download" => {
             MockReply::text(403, r#"{"detail":"Forbidden"}"#)
         }
@@ -170,6 +174,30 @@ async fn attachment_extraction_failures_follow_structured_error_or_raw_fallback(
 
     let failed_corrupt = call(&client, json!({"trip_id": 901, "attachment_id": 943})).await;
     assert_eq!(error_code(failed_corrupt), "pdf_text_extraction_failed");
+
+    let failed_unsupported = call(&client, json!({"trip_id": 901, "attachment_id": 945})).await;
+    assert_eq!(error_code(failed_unsupported), "pdf_text_extraction_failed");
+    let unsupported_raw = structured(
+        call(
+            &client,
+            json!({"trip_id": 901, "attachment_id": 945, "include_raw": true}),
+        )
+        .await,
+    );
+    assert!(unsupported_raw["text_extraction_error"]
+        .as_str()
+        .is_some_and(|message| message.contains("90ms-RKSJ-H")));
+    assert!(unsupported_raw.get("text").is_none());
+    assert_eq!(
+        base64::engine::general_purpose::STANDARD
+            .decode(
+                unsupported_raw["raw_base64"]
+                    .as_str()
+                    .expect("raw_base64 string")
+            )
+            .expect("valid base64"),
+        UNSUPPORTED_ENCODING_PDF
+    );
 
     let raw_fallback = structured(
         call(

@@ -159,8 +159,10 @@ cargo build --release --locked
 # Windows:     target\release\trip-mcp.exe
 ```
 
-The release profile uses LTO, symbol stripping, and single codegen unit. CI
-builds and smoke-tests the release binary on Linux, macOS, and Windows.
+The release profile uses LTO, symbol stripping, and single codegen unit. Build
+and smoke-test the release binary locally with
+`cargo build --release --locked && target/release/trip-mcp --help`.
+Automatic GitHub Actions CI is disabled; the workflow is manual-dispatch only.
 
 ## Development and testing
 
