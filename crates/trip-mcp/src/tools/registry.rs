@@ -387,7 +387,7 @@ impl ServerHandler for TripMcpServer {
                 env!("CARGO_PKG_VERSION"),
             ))
             .with_instructions(
-                "TRIP travel API MCP server. Default responses are compact summaries; use targeted detail tools for depth.",
+                "TRIP travel API MCP server. Default responses are compact summaries; use targeted detail tools for depth. list_bookings aggregates repeated booking rows by default; rows[].id values are raw booking_id values for update_booking/delete_booking, which act on one row at a time. Use list_trip_attachments to discover attachment IDs for get_trip_attachment.",
             )
     }
 }

@@ -171,7 +171,7 @@
       "openWorldHint": false,
       "readOnlyHint": true
     },
-    "description": "Get a trip overview: notes, currency, archival fields, collaborators, shared flag, linked places as {id,name}, and day summaries with item/booking counts. Does not include itinerary items, booking details, place descriptions, packing/checklists, or share URLs.",
+    "description": "Get a trip overview: notes, currency, archival fields, collaborators, shared flag, linked places as {id,name}, and day summaries with item/booking counts. Does not include itinerary items, booking details, place descriptions, packing/checklists, or share URLs; use get_trip_days/list_bookings/list_trip_items/list_trip_attachments for details and get_trip_share for the share URL.",
     "inputSchema": {
       "$schema": "https://json-schema.org/draft/2020-12/schema",
       "additionalProperties": false,
@@ -196,13 +196,13 @@
       "openWorldHint": false,
       "readOnlyHint": true
     },
-    "description": "Read-only: retrieve an existing trip attachment (for example a booking or item PDF) with no TRIP changes. Extracts PDF text client-side by default (extract_text=true); set extract_text=false to skip parsing. Raw bytes are returned as base64 only when include_raw=true; include_raw is opt-in because it can produce a large response.",
+    "description": "Read-only: retrieve an existing trip attachment (for example a booking or item PDF) identified by attachment_id from list_trip_attachments or booking/item metadata, with no TRIP changes. Extracts PDF text client-side by default (extract_text=true); set extract_text=false to skip parsing. Raw bytes are returned as base64 only when include_raw=true; include_raw is opt-in because it can produce a large response.",
     "inputSchema": {
       "$schema": "https://json-schema.org/draft/2020-12/schema",
       "additionalProperties": false,
       "properties": {
         "attachment_id": {
-          "description": "Attachment ID from booking or item attachment metadata",
+          "description": "Attachment ID from list_trip_attachments items[].id or booking/item attachment metadata",
           "format": "int64",
           "type": "integer"
         },
@@ -388,14 +388,14 @@
       "openWorldHint": false,
       "readOnlyHint": true
     },
-    "description": "List bookings for one trip across its days with compact attachment metadata. Each item always contains a rows array of {id, day_id} references. By default aggregate=true merges booking rows whose type, label, reference, notes and attachments match into one item with multiple rows; set aggregate=false for raw per-day booking rows. Supports day, type, text, ID/range filters and bounded paging. total is the count of returned items after any grouping and filtering before paging; omit filters to discover the trip-wide total, and use limit=0 for count-only totals with no items (use aggregate=false with limit=0 for the raw booking-row count).",
+    "description": "List bookings for one trip across its days with compact attachment metadata. Each item always contains a rows array of {id, day_id} references; each rows[].id is a separate raw booking_id used by update_booking/delete_booking, which operate on one row at a time. By default aggregate=true merges booking rows whose type, label, reference, notes and attachments match into one item with multiple rows; set aggregate=false for raw per-day booking rows. Supports day, type, text, ID/range filters and bounded paging. total is the count of returned items after any grouping and filtering before paging; omit filters to discover the trip-wide total, and use limit=0 for count-only totals with no items (use aggregate=false with limit=0 for the raw booking-row count).",
     "inputSchema": {
       "$schema": "https://json-schema.org/draft/2020-12/schema",
       "additionalProperties": false,
       "properties": {
         "aggregate": {
           "default": true,
-          "description": "Merge booking rows whose type, label, reference, notes and attachments match into one item with multiple rows (default true; set false for raw per-day rows)",
+          "description": "Merge booking rows whose type, label, reference, notes and attachments match into one item with multiple rows (default true; set false for raw per-day rows). Each rows[].id is a separate raw booking_id for update_booking/delete_booking.",
           "type": "boolean"
         },
         "day_ids": {
@@ -430,7 +430,7 @@
         },
         "ids": {
           "default": null,
-          "description": "Exact booking IDs to include",
+          "description": "Exact raw booking row IDs to include (from items[].rows[].id)",
           "items": {
             "format": "int64",
             "type": "integer"
@@ -770,7 +770,7 @@
       "openWorldHint": false,
       "readOnlyHint": true
     },
-    "description": "List attachments for one trip as compact metadata (id, filename, file_size) with filename/ID filters and bounded paging. total is the count matching applied filters before paging; omit filters to discover the trip-wide total, and use limit=0 for count-only totals with no items.",
+    "description": "List attachments for one trip as compact metadata (id, filename, file_size) with filename/ID filters and bounded paging. Pass a returned id to get_trip_attachment to download or extract it. total is the count matching applied filters before paging; omit filters to discover the trip-wide total, and use limit=0 for count-only totals with no items.",
     "inputSchema": {
       "$schema": "https://json-schema.org/draft/2020-12/schema",
       "additionalProperties": false,

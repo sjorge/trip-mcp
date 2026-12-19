@@ -20,6 +20,10 @@ All notable changes to `trip-mcp` are documented here.
   with `aggregate=false`) instead of top-level `id` and `day_id`. With
   `aggregate=true`, filters apply before grouping and `total` counts grouped
   items before paging.
+- Clarified tool descriptions and input hints for small models: raw booking row
+  IDs (`rows[].id` / `booking_id`) apply to single-row update/delete calls,
+  attachment discovery flows from `list_trip_attachments` to
+  `get_trip_attachment`, and `get_trip` points to the detail tools.
 
 ## [1.1.1] - 2026-12-19
 

@@ -263,7 +263,7 @@ pub fn register_read_tools(router: ToolRouter<TripMcpServer>) -> ToolRouter<Trip
         router,
         ToolSpec::read(
             "get_trip",
-            "Get a trip overview: notes, currency, archival fields, collaborators, shared flag, linked places as {id,name}, and day summaries with item/booking counts. Does not include itinerary items, booking details, place descriptions, packing/checklists, or share URLs.",
+            "Get a trip overview: notes, currency, archival fields, collaborators, shared flag, linked places as {id,name}, and day summaries with item/booking counts. Does not include itinerary items, booking details, place descriptions, packing/checklists, or share URLs; use get_trip_days/list_bookings/list_trip_items/list_trip_attachments for details and get_trip_share for the share URL.",
         ),
         get_trip_handler,
     )

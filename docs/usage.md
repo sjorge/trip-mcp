@@ -134,7 +134,10 @@ array so non-aggregated and aggregated responses share one shape. With
 grouping, rows with matching `type`, `label`, `reference`, `notes`, and
 attachment metadata are merged, and `total` counts the resulting groups (use
 `aggregate=false` for raw per-day rows and `limit=0` for the raw booking-row
-count). Rows are sorted by `(day_id, id)`.
+count). Rows are sorted by `(day_id, id)`. Each `rows[].id` is a separate raw
+`booking_id`; `update_booking` and `delete_booking` operate on one raw row at a
+time, so update/delete each `rows[].id` when all occurrences of an aggregated
+booking must change.
 
 `list_trip_attachments` discovers attachment IDs and metadata from the trip
 detail payload without scanning bookings or items. `get_trip_attachment` then

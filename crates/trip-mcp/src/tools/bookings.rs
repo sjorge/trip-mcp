@@ -36,7 +36,7 @@ pub struct ListBookingsInput {
     pub text_contains: Option<String>,
 
     #[serde(default)]
-    #[schemars(description = "Exact booking IDs to include")]
+    #[schemars(description = "Exact raw booking row IDs to include (from items[].rows[].id)")]
     pub ids: Option<Vec<i64>>,
 
     #[serde(default)]
@@ -57,7 +57,7 @@ pub struct ListBookingsInput {
 
     #[serde(default = "default_aggregate")]
     #[schemars(
-        description = "Merge booking rows whose type, label, reference, notes and attachments match into one item with multiple rows (default true; set false for raw per-day rows)"
+        description = "Merge booking rows whose type, label, reference, notes and attachments match into one item with multiple rows (default true; set false for raw per-day rows). Each rows[].id is a separate raw booking_id for update_booking/delete_booking."
     )]
     pub aggregate: bool,
 }
@@ -227,7 +227,7 @@ pub fn register_read_tools(router: ToolRouter<TripMcpServer>) -> ToolRouter<Trip
         router,
         ToolSpec::read(
             "list_bookings",
-            "List bookings for one trip across its days with compact attachment metadata. Each item always contains a rows array of {id, day_id} references. By default aggregate=true merges booking rows whose type, label, reference, notes and attachments match into one item with multiple rows; set aggregate=false for raw per-day booking rows. Supports day, type, text, ID/range filters and bounded paging. total is the count of returned items after any grouping and filtering before paging; omit filters to discover the trip-wide total, and use limit=0 for count-only totals with no items (use aggregate=false with limit=0 for the raw booking-row count).",
+            "List bookings for one trip across its days with compact attachment metadata. Each item always contains a rows array of {id, day_id} references; each rows[].id is a separate raw booking_id used by update_booking/delete_booking, which operate on one row at a time. By default aggregate=true merges booking rows whose type, label, reference, notes and attachments match into one item with multiple rows; set aggregate=false for raw per-day booking rows. Supports day, type, text, ID/range filters and bounded paging. total is the count of returned items after any grouping and filtering before paging; omit filters to discover the trip-wide total, and use limit=0 for count-only totals with no items (use aggregate=false with limit=0 for the raw booking-row count).",
         ),
         list_bookings_handler,
     )
@@ -259,6 +259,9 @@ pub struct CreateBookingInput {
 #[serde(deny_unknown_fields)]
 pub struct UpdateBookingInput {
     pub trip_id: i64,
+    #[schemars(
+        description = "Raw booking row ID from list_bookings items[].rows[].id; updates only this row"
+    )]
     pub booking_id: i64,
     #[serde(default)]
     #[schemars(description = "New label; omitted preserves existing; null rejected")]
@@ -284,6 +287,9 @@ pub struct UpdateBookingInput {
 #[serde(deny_unknown_fields)]
 pub struct DeleteBookingInput {
     pub trip_id: i64,
+    #[schemars(
+        description = "Raw booking row ID from list_bookings items[].rows[].id; deletes only this row"
+    )]
     pub booking_id: i64,
 }
 
@@ -413,7 +419,7 @@ pub fn register_write_tools(router: ToolRouter<TripMcpServer>) -> ToolRouter<Tri
         router,
         ToolSpec::write(
             "update_booking",
-            "Update a booking with patch semantics; omitted label/type preserved, null clears reference/notes, day_id moves, empty attachment_ids clears attachments. Returns the compact booking detail.",
+            "Update one raw booking row by booking_id with patch semantics; omitted label/type preserved, null clears reference/notes, day_id moves that row, empty attachment_ids clears attachments. Does not update other rows in an aggregated list_bookings group; call once for each rows[].id to update all occurrences. Returns the compact booking detail.",
         )
         .with_idempotent(true),
         update_booking_handler,
@@ -422,7 +428,7 @@ pub fn register_write_tools(router: ToolRouter<TripMcpServer>) -> ToolRouter<Tri
         router,
         ToolSpec::destructive_write(
             "delete_booking",
-            "Delete a booking. Destructive; relies on host approval.",
+            "Delete one raw booking row by booking_id. Does not delete other rows in an aggregated list_bookings group; call once for each rows[].id to delete all occurrences. Destructive; relies on host approval.",
         ),
         delete_booking_handler,
     )

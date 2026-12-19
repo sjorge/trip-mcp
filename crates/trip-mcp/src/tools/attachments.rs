@@ -42,7 +42,9 @@ pub struct GetTripAttachmentInput {
     #[schemars(description = "Trip ID that owns the attachment")]
     pub trip_id: i64,
 
-    #[schemars(description = "Attachment ID from booking or item attachment metadata")]
+    #[schemars(
+        description = "Attachment ID from list_trip_attachments items[].id or booking/item attachment metadata"
+    )]
     pub attachment_id: i64,
 
     #[serde(default = "default_extract_text")]
@@ -308,7 +310,7 @@ pub fn register_read_tools(router: ToolRouter<TripMcpServer>) -> ToolRouter<Trip
         router,
         ToolSpec::read(
             "list_trip_attachments",
-            "List attachments for one trip as compact metadata (id, filename, file_size) with filename/ID filters and bounded paging. total is the count matching applied filters before paging; omit filters to discover the trip-wide total, and use limit=0 for count-only totals with no items.",
+            "List attachments for one trip as compact metadata (id, filename, file_size) with filename/ID filters and bounded paging. Pass a returned id to get_trip_attachment to download or extract it. total is the count matching applied filters before paging; omit filters to discover the trip-wide total, and use limit=0 for count-only totals with no items.",
         ),
         list_trip_attachments_handler,
     );
@@ -316,7 +318,7 @@ pub fn register_read_tools(router: ToolRouter<TripMcpServer>) -> ToolRouter<Trip
         router,
         ToolSpec::read(
             "get_trip_attachment",
-            "Read-only: retrieve an existing trip attachment (for example a booking or item PDF) with no TRIP changes. Extracts PDF text client-side by default (extract_text=true); set extract_text=false to skip parsing. Raw bytes are returned as base64 only when include_raw=true; include_raw is opt-in because it can produce a large response.",
+            "Read-only: retrieve an existing trip attachment (for example a booking or item PDF) identified by attachment_id from list_trip_attachments or booking/item metadata, with no TRIP changes. Extracts PDF text client-side by default (extract_text=true); set extract_text=false to skip parsing. Raw bytes are returned as base64 only when include_raw=true; include_raw is opt-in because it can produce a large response.",
         ),
         get_trip_attachment_handler,
     )
